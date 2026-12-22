@@ -20,6 +20,7 @@ func _ready() -> void:
     add_child(player)
     for spawn in [Vector3(-5, 0.1, -4), Vector3(0, 0.1, -7), Vector3(5, 0.1, -4)]:
         var enemy := ENEMY_SCENE.instantiate()
+        enemy.scale = Vector3.ONE * 0.84
         enemy.position = spawn
         enemy.defeated.connect(_on_enemy_defeated)
         add_child(enemy)
