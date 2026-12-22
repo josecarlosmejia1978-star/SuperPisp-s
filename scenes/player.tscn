@@ -18,12 +18,13 @@ shape = SubResource("CapsuleShape_player")
 script = ExtResource("2_visual")
 
 [node name="CameraPivot" type="Node3D" parent="."]
-position = Vector3(0, 1.55, 0)
+position = Vector3(0, 1.75, 0)
 
 [node name="SpringArm3D" type="SpringArm3D" parent="CameraPivot"]
-spring_length = 5.2
-margin = 0.25
+spring_length = 6.4
+margin = 0.3
+collision_mask = 0
 
 [node name="Camera3D" type="Camera3D" parent="CameraPivot/SpringArm3D"]
 current = true
-fov = 68.0
+fov = 72.0
