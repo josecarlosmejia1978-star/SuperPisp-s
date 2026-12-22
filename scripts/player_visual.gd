@@ -4,23 +4,43 @@ class_name PisposVisual
 var wing_left: Node3D
 var wing_right: Node3D
 var tail: Node3D
+var arm_left: Node3D
+var arm_right: Node3D
+var leg_left: Node3D
+var leg_right: Node3D
 var wing_phase := 0.0
+var body_phase := 0.0
 
 func _ready() -> void:
     _build_character()
 
 func _process(delta: float) -> void:
     var flying := Input.is_action_pressed("fly")
+    var moving := Input.get_vector("move_left", "move_right", "move_forward", "move_back").length() > 0.12
+    var airborne := not is_on_floor()
     wing_phase += delta * (11.5 if flying else 1.8)
+    body_phase += delta * (10.5 if moving else 2.0)
     var flap := sin(wing_phase)
     var flap_amount := 0.38 if flying else 0.035
     if is_instance_valid(wing_left):
-        # El giro sobre Y simula el batido; el balanceo Z mantiene las alas abiertas.
         wing_left.rotation.y = lerpf(wing_left.rotation.y, flap * flap_amount, minf(1.0, delta * 13.0))
         wing_left.rotation.z = lerpf(wing_left.rotation.z, 0.28 + flap * (0.06 if flying else 0.015), minf(1.0, delta * 9.0))
     if is_instance_valid(wing_right):
         wing_right.rotation.y = lerpf(wing_right.rotation.y, -flap * flap_amount, minf(1.0, delta * 13.0))
         wing_right.rotation.z = lerpf(wing_right.rotation.z, -0.28 - flap * (0.06 if flying else 0.015), minf(1.0, delta * 9.0))
+
+    var arm_swing := sin(body_phase) * (0.62 if moving else 0.035)
+    var leg_swing := sin(body_phase + PI) * (0.68 if moving else 0.025)
+    var arm_target := -0.75 if flying else (-0.28 if airborne else arm_swing)
+    var leg_target := 0.38 if flying else (0.48 if airborne else leg_swing)
+    if is_instance_valid(arm_left):
+        arm_left.rotation.x = lerpf(arm_left.rotation.x, arm_target + (arm_swing * 0.18), minf(1.0, delta * 11.0))
+    if is_instance_valid(arm_right):
+        arm_right.rotation.x = lerpf(arm_right.rotation.x, arm_target - (arm_swing * 0.18), minf(1.0, delta * 11.0))
+    if is_instance_valid(leg_left):
+        leg_left.rotation.x = lerpf(leg_left.rotation.x, leg_target + leg_swing * (0.35 if not airborne else 0.12), minf(1.0, delta * 10.0))
+    if is_instance_valid(leg_right):
+        leg_right.rotation.x = lerpf(leg_right.rotation.x, leg_target - leg_swing * (0.35 if not airborne else 0.12), minf(1.0, delta * 10.0))
     if is_instance_valid(tail):
         tail.rotation.x = lerpf(tail.rotation.x, sin(wing_phase * 0.65) * (0.20 if flying else 0.06), minf(1.0, delta * 5.0))
         tail.rotation.z = lerpf(tail.rotation.z, sin(wing_phase * 0.42) * 0.08, minf(1.0, delta * 4.0))
@@ -111,23 +131,36 @@ func _build_character() -> void:
     _sphere(self, "ObliqueLeft", Vector3(-0.27, 0.91, -0.22), Vector3(0.12, 0.25, 0.13), Color(0.84, 0.13, 0.42))
     _sphere(self, "ObliqueRight", Vector3(0.27, 0.91, -0.22), Vector3(0.12, 0.25, 0.13), Color(0.84, 0.13, 0.42))
 
-    # Arms and oversized green gloves
+    # Brazos articulados: pivotes en hombros para animar carrera y vuelo.
+    arm_left = Node3D.new()
+    arm_left.name = "ArmLeftPivot"
+    arm_left.position = Vector3(-0.48, 1.48, 0)
+    add_child(arm_left)
+    arm_right = Node3D.new()
+    arm_right.name = "ArmRightPivot"
+    arm_right.position = Vector3(0.48, 1.48, 0)
+    add_child(arm_right)
     for side in [-1.0, 1.0]:
-        _sphere(self, "Shoulder", Vector3(side*0.48,1.48,0), Vector3(0.25,0.27,0.27), pale_pink)
-        _box(self, "Forearm", Vector3(side*0.67,1.15,0), Vector3(0.25,0.58,0.25), pale_pink, Vector3(0,0,side*0.18))
-        _sphere(self, "Glove", Vector3(side*0.72,0.82,-0.02), Vector3(0.28,0.25,0.28), green)
+        var arm_pivot: Node3D = arm_left if side < 0 else arm_right
+        _sphere(arm_pivot, "Shoulder", Vector3(0, 0, 0), Vector3(0.25, 0.27, 0.27), pale_pink)
+        _box(arm_pivot, "Forearm", Vector3(side * 0.18, -0.32, 0), Vector3(0.25, 0.58, 0.25), pale_pink, Vector3(0, 0, side * 0.18))
+        _sphere(arm_pivot, "Glove", Vector3(side * 0.22, -0.65, -0.02), Vector3(0.28, 0.25, 0.28), green)
 
-    # Muslos grandes y definidos, manteniendo las botas azules características.
-    _sphere(self, "QuadricepsLeft", Vector3(-0.23, 0.34, -0.035), Vector3(0.19, 0.31, 0.19), Color(1.0, 0.32, 0.58))
-    _sphere(self, "QuadricepsRight", Vector3(0.23, 0.34, -0.035), Vector3(0.19, 0.31, 0.19), Color(1.0, 0.32, 0.58))
-    _sphere(self, "KneeLeft", Vector3(-0.23, 0.10, -0.12), Vector3(0.17, 0.16, 0.17), Color(0.96, 0.22, 0.51))
-    _sphere(self, "KneeRight", Vector3(0.23, 0.10, -0.12), Vector3(0.17, 0.16, 0.17), Color(0.96, 0.22, 0.51))
-
-    # Legs and blue boots
+    # Piernas articuladas con botas azules.
+    leg_left = Node3D.new()
+    leg_left.name = "LegLeftPivot"
+    leg_left.position = Vector3(-0.22, 0.58, 0)
+    add_child(leg_left)
+    leg_right = Node3D.new()
+    leg_right.name = "LegRightPivot"
+    leg_right.position = Vector3(0.22, 0.58, 0)
+    add_child(leg_right)
     for side in [-1.0, 1.0]:
-        _box(self, "Thigh", Vector3(side*0.22,0.35,0), Vector3(0.28,0.55,0.32), Color(0.94,0.18,0.48))
-        _box(self, "Boot", Vector3(side*0.23,-0.03,-0.04), Vector3(0.34,0.38,0.48), blue)
-        _box(self, "BootToe", Vector3(side*0.23,-0.16,-0.29), Vector3(0.34,0.16,0.30), Color(0.12,0.34,0.78))
+        var leg_pivot: Node3D = leg_left if side < 0 else leg_right
+        _box(leg_pivot, "Thigh", Vector3(0, -0.27, 0), Vector3(0.28, 0.55, 0.32), Color(0.94, 0.18, 0.48))
+        _sphere(leg_pivot, "Knee", Vector3(0, -0.52, -0.12), Vector3(0.17, 0.16, 0.17), Color(0.96, 0.22, 0.51))
+        _box(leg_pivot, "Boot", Vector3(0, -0.61, -0.04), Vector3(0.34, 0.38, 0.48), blue)
+        _box(leg_pivot, "BootToe", Vector3(0, -0.74, -0.29), Vector3(0.34, 0.16, 0.30), Color(0.12, 0.34, 0.78))
 
     # Butterfly wings with four bright panels and dark vein lines
     wing_left = _make_wing(-1.0, green, Color(1.0,0.42,0.62), Color(0.98,0.76,0.24))
