@@ -140,17 +140,21 @@ func _build_environment() -> void:
     var environment := WorldEnvironment.new()
     var settings := Environment.new()
     settings.background_mode = Environment.BG_COLOR
-    settings.background_color = Color(0.22, 0.18, 0.42)
+    settings.background_color = Color(0.13, 0.11, 0.29)
     settings.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
     settings.ambient_light_color = Color(0.72, 0.68, 0.95)
-    settings.ambient_light_energy = 0.8
+    settings.ambient_light_energy = 0.95
+    settings.fog_enabled = true
+    settings.fog_light_color = Color(0.28, 0.25, 0.48)
+    settings.fog_density = 0.004
     environment.environment = settings
     add_child(environment)
 
     var sun := DirectionalLight3D.new()
     sun.rotation_degrees = Vector3(-48, -25, 0)
     sun.light_color = Color(1.0, 0.72, 0.58)
-    sun.light_energy = 1.35
+    sun.light_energy = 1.5
+    sun.shadow_enabled = true
     add_child(sun)
 
 func _build_rooftop() -> void:
