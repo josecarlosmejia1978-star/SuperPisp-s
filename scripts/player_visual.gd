@@ -37,16 +37,19 @@ func _process(delta: float) -> void:
 
     var arm_swing := sin(body_phase) * (0.62 if moving else 0.035)
     var leg_swing := sin(body_phase + PI) * (0.68 if moving else 0.025)
-    var arm_target := -0.75 if flying else (-0.28 if airborne else arm_swing)
-    var leg_target := 0.38 if flying else (0.48 if airborne else leg_swing)
+    # Carrera: brazos y piernas alternan con amplitud moderada; vuelo: postura extendida.
+    var run_arm := sin(body_phase) * (0.48 if moving else 0.025)
+    var run_leg := sin(body_phase + PI) * (0.54 if moving else 0.02)
+    var arm_target := -0.92 if flying else (-0.38 if airborne else run_arm)
+    var leg_target := 0.22 if flying else (0.42 if airborne else run_leg)
     if is_instance_valid(arm_left):
-        arm_left.rotation.x = lerpf(arm_left.rotation.x, arm_target + (arm_swing * 0.18), minf(1.0, delta * 11.0))
+        arm_left.rotation.x = lerpf(arm_left.rotation.x, arm_target + (run_arm * 0.16), minf(1.0, delta * 8.5))
     if is_instance_valid(arm_right):
-        arm_right.rotation.x = lerpf(arm_right.rotation.x, arm_target - (arm_swing * 0.18), minf(1.0, delta * 11.0))
+        arm_right.rotation.x = lerpf(arm_right.rotation.x, arm_target - (run_arm * 0.16), minf(1.0, delta * 8.5))
     if is_instance_valid(leg_left):
-        leg_left.rotation.x = lerpf(leg_left.rotation.x, leg_target + leg_swing * (0.35 if not airborne else 0.12), minf(1.0, delta * 10.0))
+        leg_left.rotation.x = lerpf(leg_left.rotation.x, leg_target + run_leg * (0.30 if not airborne else 0.10), minf(1.0, delta * 8.0))
     if is_instance_valid(leg_right):
-        leg_right.rotation.x = lerpf(leg_right.rotation.x, leg_target - leg_swing * (0.35 if not airborne else 0.12), minf(1.0, delta * 10.0))
+        leg_right.rotation.x = lerpf(leg_right.rotation.x, leg_target - run_leg * (0.30 if not airborne else 0.10), minf(1.0, delta * 8.0))
     if is_instance_valid(tail):
         tail.rotation.x = lerpf(tail.rotation.x, sin(wing_phase * 0.65) * (0.20 if flying else 0.06), minf(1.0, delta * 5.0))
         tail.rotation.z = lerpf(tail.rotation.z, sin(wing_phase * 0.42) * 0.08, minf(1.0, delta * 4.0))
