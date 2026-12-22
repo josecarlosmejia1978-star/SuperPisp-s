@@ -180,6 +180,10 @@ func take_damage(amount: float, power_name: String) -> void:
         return
     health -= amount
     hit_flash = 0.22
+    # Pequeño squash-and-stretch para que el impacto se lea también en el cuerpo.
+    var hit_tween := create_tween()
+    hit_tween.tween_property(self, "scale", Vector3(1.10, 0.88, 1.10), 0.07)
+    hit_tween.tween_property(self, "scale", Vector3.ONE, 0.12)
     var away := global_position - player.global_position if is_instance_valid(player) else Vector3.BACK
     away.y = 0.0
     if away.length_squared() > 0.001:
