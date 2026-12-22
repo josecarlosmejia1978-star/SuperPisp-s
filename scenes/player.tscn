@@ -1,0 +1,54 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/player.gd" id="1_player"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape_player"]
+radius = 0.42
+height = 1.9
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_body"]
+radius = 0.42
+height = 1.9
+
+[sub_resource type="StandardMaterial3D" id="Material_pink"]
+albedo_color = Color(0.95, 0.12, 0.48, 1)
+roughness = 0.82
+
+[sub_resource type="BoxMesh" id="WingMesh"]
+size = Vector3(0.95, 1.15, 0.12)
+
+[node name="SuperPispos" type="CharacterBody3D"]
+script = ExtResource("1_player")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("CapsuleShape_player")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Body" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 0.95, 0)
+mesh = SubResource("CapsuleMesh_body")
+surface_material_override/0 = SubResource("Material_pink")
+
+[node name="WingLeft" type="MeshInstance3D" parent="Visual"]
+position = Vector3(-0.62, 1.28, 0.18)
+rotation = Vector3(0, 0, 0.48)
+mesh = SubResource("WingMesh")
+surface_material_override/0 = SubResource("Material_pink")
+
+[node name="WingRight" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0.62, 1.28, 0.18)
+rotation = Vector3(0, 0, -0.48)
+mesh = SubResource("WingMesh")
+surface_material_override/0 = SubResource("Material_pink")
+
+[node name="CameraPivot" type="Node3D" parent="."]
+position = Vector3(0, 1.45, 0)
+
+[node name="SpringArm3D" type="SpringArm3D" parent="CameraPivot"]
+spring_length = 5.5
+margin = 0.2
+
+[node name="Camera3D" type="Camera3D" parent="CameraPivot/SpringArm3D"]
+current = true
