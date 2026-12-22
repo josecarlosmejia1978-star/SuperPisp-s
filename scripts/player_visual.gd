@@ -203,7 +203,14 @@ func _make_wing(side: float, lower_color: Color, tip_color: Color, upper_color: 
     var lower_outer := _sphere(wing, "LowerOuter", Vector3(side * 0.96, -0.44, 0.12), Vector3(0.41, 0.52, 0.05), upper_color)
     lower_outer.rotation.z = side * 0.48
 
+    # Nervaduras finas que recorren cada panel y unifican la lectura de las alas.
+    var vein_color := Color(0.16, 0.10, 0.27)
+    _box(wing, "VeinUpperInner", Vector3(side * 0.38, 0.48, 0.205), Vector3(0.025, 0.62, 0.018), vein_color, Vector3(0, 0, -side * 0.24))
+    _box(wing, "VeinUpperOuter", Vector3(side * 1.02, 0.56, 0.195), Vector3(0.022, 0.50, 0.018), vein_color, Vector3(0, 0, -side * 0.38))
+    _box(wing, "VeinLowerInner", Vector3(side * 0.39, -0.39, 0.205), Vector3(0.022, 0.46, 0.018), vein_color, Vector3(0, 0, side * 0.22))
+    _box(wing, "VeinLowerOuter", Vector3(side * 0.96, -0.43, 0.195), Vector3(0.020, 0.40, 0.018), vein_color, Vector3(0, 0, side * 0.34))
+
     # Ocelos dorados visibles desde la cámara trasera.
-    _sphere(wing, "UpperEye", Vector3(side * 0.78, 0.60, 0.18), Vector3(0.13, 0.17, 0.025), Color(1.0, 0.91, 0.58))
-    _sphere(wing, "LowerEye", Vector3(side * 0.78, -0.43, 0.18), Vector3(0.11, 0.14, 0.025), Color(0.98, 0.88, 0.52))
+    _sphere(wing, "UpperEye", Vector3(side * 0.78, 0.60, 0.22), Vector3(0.13, 0.17, 0.025), Color(1.0, 0.91, 0.58))
+    _sphere(wing, "LowerEye", Vector3(side * 0.78, -0.43, 0.22), Vector3(0.11, 0.14, 0.025), Color(0.98, 0.88, 0.52))
     return wing
