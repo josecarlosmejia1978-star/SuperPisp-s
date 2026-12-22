@@ -155,8 +155,8 @@ func _begin_pattern(distance: float) -> void:
         attack_tween.tween_property(visual, "rotation:x", deg_to_rad(-24.0), 0.22)
         attack_tween.tween_property(visual, "rotation:x", 0.0, 0.18)
     elif pattern_index == 1:
-        attack_tween.tween_property(visual, "scale", Vector3(1.18, 0.82, 1.18), 0.3)
-        attack_tween.tween_property(visual, "scale", Vector3.ONE, 0.25)
+        attack_tween.tween_property(visual, "scale", Vector3(0.82, 0.57, 0.82), 0.3)
+        attack_tween.tween_property(visual, "scale", Vector3(0.70, 0.70, 0.70), 0.25)
     else:
         attack_tween.tween_property(visual, "position:z", 0.45, 0.2)
         attack_tween.tween_property(visual, "position:z", 0.0, 0.2)
@@ -231,9 +231,9 @@ func take_damage(amount: float, power_name: String) -> void:
     attack_tween.tween_property(visual, "position:x", 0.22, 0.045)
     attack_tween.tween_property(visual, "position:x", -0.22, 0.045)
     attack_tween.tween_property(visual, "position:x", 0.0, 0.045)
-    attack_tween.parallel().tween_property(visual, "scale", Vector3(1.12, 0.92, 1.12), 0.07)
-    attack_tween.tween_property(visual, "scale", Vector3(0.96, 1.06, 0.96), 0.08)
-    attack_tween.tween_property(visual, "scale", Vector3.ONE, 0.10)
+    attack_tween.parallel().tween_property(visual, "scale", Vector3(0.78, 0.64, 0.78), 0.07)
+    attack_tween.tween_property(visual, "scale", Vector3(0.67, 0.74, 0.67), 0.08)
+    attack_tween.tween_property(visual, "scale", Vector3(0.70, 0.70, 0.70), 0.10)
     stats_changed.emit(health, max_health, "¡Eso va contra el reglamento!")
     if health <= 0.0:
         _play_defeat_sequence()
