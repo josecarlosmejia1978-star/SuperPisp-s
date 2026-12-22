@@ -140,13 +140,42 @@ func _build_character() -> void:
 func _make_wing(side: float, lower_color: Color, tip_color: Color, upper_color: Color) -> Node3D:
     var wing := Node3D.new()
     wing.name = "WingLeft" if side < 0 else "WingRight"
-    wing.position = Vector3(side*0.38,1.45,0.18)
+    wing.position = Vector3(side * 0.38, 1.48, 0.20)
     add_child(wing)
-    var upper := _sphere(wing,"UpperWing",Vector3(side*0.55,0.48,0),Vector3(0.68,0.88,0.10),upper_color)
-    upper.rotation.z = -side*0.5
-    var lower := _sphere(wing,"LowerWing",Vector3(side*0.55,-0.42,0),Vector3(0.55,0.72,0.10),lower_color)
-    lower.rotation.z = side*0.42
-    var tip := _sphere(wing,"WingTip",Vector3(side*0.95,0.95,0.01),Vector3(0.42,0.55,0.11),tip_color)
-    tip.rotation.z = -side*0.55
-    _sphere(wing,"WingSpot",Vector3(side*0.72,0.63,-0.08),Vector3(0.2,0.24,0.05),Color(0.98,0.9,0.58))
+
+    # Dos lóbulos principales con forma ovalada alargada, como alas de mariposa.
+    var upper := _sphere(wing, "UpperWing", Vector3(side * 0.58, 0.48, 0.0), Vector3(0.68, 0.88, 0.075), upper_color)
+    upper.rotation.z = -side * 0.42
+    var lower := _sphere(wing, "LowerWing", Vector3(side * 0.56, -0.43, 0.015), Vector3(0.58, 0.76, 0.075), lower_color)
+    lower.rotation.z = side * 0.34
+
+    # Punta exterior y mancha decorativa de alto contraste.
+    var tip := _sphere(wing, "WingTip", Vector3(side * 1.03, 0.82, -0.012), Vector3(0.36, 0.48, 0.08), tip_color)
+    tip.rotation.z = -side * 0.48
+    _sphere(wing, "WingEyeSpot", Vector3(side * 0.73, 0.55, -0.075), Vector3(0.16, 0.20, 0.035), Color(1.0, 0.91, 0.58))
+    _sphere(wing, "WingLowerSpot", Vector3(side * 0.72, -0.48, -0.072), Vector3(0.14, 0.18, 0.035), Color(0.98, 0.88, 0.52))
+
+    # Nervaduras oscuras sobre ambas alas. Son geometría fina y liviana.
+    var vein_color := Color(0.16, 0.12, 0.30)
+    _wing_vein(wing, Vector3(side * 0.20, 0.02, -0.105), Vector3(side * 0.98, 1.02, -0.105), vein_color, 0.035)
+    _wing_vein(wing, Vector3(side * 0.20, 0.02, -0.108), Vector3(side * 1.12, 0.48, -0.108), vein_color, 0.032)
+    _wing_vein(wing, Vector3(side * 0.20, 0.02, -0.11), Vector3(side * 1.00, -0.18, -0.11), vein_color, 0.032)
+    _wing_vein(wing, Vector3(side * 0.20, 0.02, -0.11), Vector3(side * 0.82, -0.88, -0.11), vein_color, 0.030)
+
+    # Borde exterior fino para separar visualmente la silueta del fondo.
+    _wing_vein(wing, Vector3(side * 0.42, 0.96, -0.09), Vector3(side * 1.25, 0.52, -0.09), Color(0.10, 0.08, 0.22), 0.045)
     return wing
+
+func _wing_vein(parent: Node3D, from: Vector3, to: Vector3, tint: Color, thickness: float) -> void:
+    var delta := to - from
+    var vein := MeshInstance3D.new()
+    var mesh := CylinderMesh.new()
+    mesh.top_radius = thickness * 0.5
+    mesh.bottom_radius = thickness * 0.5
+    mesh.height = delta.length()
+    vein.mesh = mesh
+    vein.material_override = _mat(tint)
+    vein.position = (from + to) * 0.5
+    vein.look_at(to, Vector3.UP)
+    vein.rotate_object_local(Vector3.RIGHT, PI * 0.5)
+    parent.add_child(vein)
