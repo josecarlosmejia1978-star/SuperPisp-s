@@ -5,7 +5,14 @@ const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const BOSS_SCENE := preload("res://scenes/captain_excusa.tscn")
 const HUD_SCRIPT := preload("res://scripts/mobile_hud.gd")
 
+var mission_started_at := 0
+var defeated_enemies := 0
+var remaining_enemies := 4
+var mission_finished := false
+var mission_hud: CanvasLayer
+
 func _ready() -> void:
+    mission_started_at = Time.get_ticks_msec()
     _build_environment()
     _build_rooftop()
     var player := PLAYER_SCENE.instantiate()
@@ -14,15 +21,115 @@ func _ready() -> void:
     for spawn in [Vector3(-5, 0.1, -4), Vector3(0, 0.1, -7), Vector3(5, 0.1, -4)]:
         var enemy := ENEMY_SCENE.instantiate()
         enemy.position = spawn
+        enemy.defeated.connect(_on_enemy_defeated)
         add_child(enemy)
     var boss := BOSS_SCENE.instantiate()
     boss.position = Vector3(0, 0.1, -12)
+    boss.defeated.connect(_on_boss_defeated)
     add_child(boss)
-    var hud := CanvasLayer.new()
-    hud.set_script(HUD_SCRIPT)
-    add_child(hud)
-    _add_mission_label(hud)
-    _add_boss_bar(hud, boss)
+    mission_hud = CanvasLayer.new()
+    mission_hud.set_script(HUD_SCRIPT)
+    add_child(mission_hud)
+    _add_mission_label(mission_hud)
+    _add_boss_bar(mission_hud, boss)
+
+func _on_enemy_defeated(_enemy: Node3D) -> void:
+    if mission_finished:
+        return
+    defeated_enemies += 1
+    remaining_enemies -= 1
+    _check_mission_complete()
+
+func _on_boss_defeated() -> void:
+    if mission_finished:
+        return
+    defeated_enemies += 1
+    remaining_enemies -= 1
+    _check_mission_complete()
+
+func _check_mission_complete() -> void:
+    if remaining_enemies <= 0 and not mission_finished:
+        mission_finished = true
+        _show_mission_complete()
+
+func _show_mission_complete() -> void:
+    var elapsed := int((Time.get_ticks_msec() - mission_started_at) / 1000)
+    var minutes := int(elapsed / 60)
+    var seconds := elapsed % 60
+    var time_text := "%02d:%02d" % [minutes, seconds]
+    var time_bonus := maxi(0, 300 - elapsed)
+    var score := 1000 + defeated_enemies * 100 + time_bonus
+
+    var progress := ConfigFile.new()
+    progress.load("user://super_pispos_progress.cfg")
+    progress.set_value("missions", "unlocked_mission", maxi(2, int(progress.get_value("missions", "unlocked_mission", 1))))
+    progress.set_value("missions", "mission_1_completed", true)
+    progress.save("user://super_pispos_progress.cfg")
+
+    var overlay := Control.new()
+    overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+    mission_hud.add_child(overlay)
+
+    var shade := ColorRect.new()
+    shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    shade.color = Color(0.025, 0.02, 0.07, 0.88)
+    overlay.add_child(shade)
+
+    var center := CenterContainer.new()
+    center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    overlay.add_child(center)
+
+    var panel := PanelContainer.new()
+    panel.custom_minimum_size = Vector2( minf(520.0, get_viewport().get_visible_rect().size.x - 32.0), 330.0)
+    center.add_child(panel)
+    var column := VBoxContainer.new()
+    column.add_theme_constant_override("separation", 14)
+    panel.add_child(column)
+
+    var title := Label.new()
+    title.text = "¡MISIÓN COMPLETADA!"
+    title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    title.add_theme_font_size_override("font_size", 30)
+    title.add_theme_color_override("font_color", Color(1.0, 0.82, 0.18))
+    column.add_child(title)
+
+    var subtitle := Label.new()
+    subtitle.text = "El Capitán Excusa se quedó sin argumentos."
+    subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    subtitle.add_theme_font_size_override("font_size", 17)
+    column.add_child(subtitle)
+
+    _add_result_line(column, "TIEMPO", time_text)
+    _add_result_line(column, "ENEMIGOS DERROTADOS", str(defeated_enemies))
+    _add_result_line(column, "PUNTUACIÓN", str(score))
+
+    var unlocked := Label.new()
+    unlocked.text = "¡MISIÓN 2 DESBLOQUEADA!"
+    unlocked.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    unlocked.add_theme_font_size_override("font_size", 21)
+    unlocked.add_theme_color_override("font_color", Color(0.35, 1.0, 0.55))
+    column.add_child(unlocked)
+
+    var next_button := Button.new()
+    next_button.text = "CONTINUAR"
+    next_button.custom_minimum_size.y = 52
+    next_button.add_theme_font_size_override("font_size", 19)
+    next_button.pressed.connect(func() -> void:
+        unlocked.text = "MISIÓN 2: PRÓXIMAMENTE"
+        next_button.text = "MISIÓN DESBLOQUEADA"
+        next_button.disabled = true
+    )
+    column.add_child(next_button)
+
+func _add_result_line(parent: VBoxContainer, caption: String, value: String) -> void:
+    var line := Label.new()
+    line.text = caption + "   •   " + value
+    line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    line.add_theme_font_size_override("font_size", 20)
+    line.add_theme_color_override("font_color", Color.WHITE)
+    parent.add_child(line)
 
 func _flat_material(color: Color) -> StandardMaterial3D:
     var material := StandardMaterial3D.new()
