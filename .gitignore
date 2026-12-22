@@ -1,0 +1,16 @@
+# Godot
+.godot/
+.import/
+.export/
+.export_presets.cfg
+
+# Android signing
+*.keystore
+*.jks
+keystore.properties
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
