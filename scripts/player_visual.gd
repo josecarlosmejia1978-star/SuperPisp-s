@@ -17,7 +17,8 @@ func _ready() -> void:
 func _process(delta: float) -> void:
     var flying := Input.is_action_pressed("fly")
     var moving := Input.get_vector("move_left", "move_right", "move_forward", "move_back").length() > 0.12
-    var airborne := not is_on_floor()
+    var player_body := get_parent() as CharacterBody3D
+    var airborne := player_body != null and not player_body.is_on_floor()
     wing_phase += delta * (11.5 if flying else 1.8)
     body_phase += delta * (10.5 if moving else 2.0)
     var flap := sin(wing_phase)
