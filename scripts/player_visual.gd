@@ -100,21 +100,7 @@ func _build_character() -> void:
     _box(self, "Mask", Vector3(0,2.18,-0.37), Vector3(0.58,0.16,0.055), green)
     _sphere(self, "Mouth", Vector3(0,1.91,-0.39), Vector3(0.13,0.045,0.035), dark)
 
-    # Volumen heroico del traje: pecho, abdominales y paneles de color.
-    _sphere(self, "PectoralLeft", Vector3(-0.19, 1.34, -0.29), Vector3(0.29, 0.25, 0.16), Color(1.0, 0.30, 0.58))
-    _sphere(self, "PectoralRight", Vector3(0.19, 1.34, -0.29), Vector3(0.29, 0.25, 0.16), Color(1.0, 0.30, 0.58))
-    for i in range(2):
-        _sphere(self, "Abdominal", Vector3(0, 0.99 - float(i) * 0.20, -0.30), Vector3(0.22, 0.12, 0.10), Color(0.80, 0.10, 0.39))
-    _box(self, "PanelHombroLeft", Vector3(-0.48, 1.52, -0.10), Vector3(0.18, 0.12, 0.28), Color(0.98, 0.78, 0.24))
-    _box(self, "PanelHombroRight", Vector3(0.48, 1.52, -0.10), Vector3(0.18, 0.12, 0.28), Color(0.98, 0.78, 0.24))
-    _box(self, "CinturonCentral", Vector3(0, 0.57, -0.235), Vector3(0.34, 0.12, 0.055), Color(0.98, 0.78, 0.24))
-
-    # Emblema ocular más definido y visible sobre el pecho.
-    _sphere(self, "EmblemaMarco", Vector3(0, 1.30, -0.425), Vector3(0.26, 0.18, 0.055), Color(0.98, 0.82, 0.20))
-    _sphere(self, "EmblemaOjo", Vector3(0, 1.30, -0.475), Vector3(0.17, 0.105, 0.035), Color(0.10, 0.26, 0.52))
-    _sphere(self, "EmblemaPupila", Vector3(0, 1.30, -0.505), Vector3(0.045, 0.075, 0.022), Color.WHITE)
-
-    # Anatomía de superhéroe de cómic: pecho ancho, deltoides y brazos potentes.
+    # Anatomía principal definida debajo: se evita duplicar pecho y emblema.\n\n    # Anatomía de superhéroe de cómic: pecho ancho, deltoides y brazos potentes.
     _sphere(self, "PectoralLeft", Vector3(-0.19, 1.38, -0.285), Vector3(0.34, 0.25, 0.19), Color(1.0, 0.30, 0.58))
     _sphere(self, "PectoralRight", Vector3(0.19, 1.38, -0.285), Vector3(0.34, 0.25, 0.19), Color(1.0, 0.30, 0.58))
     _sphere(self, "DeltoidLeft", Vector3(-0.49, 1.48, 0.0), Vector3(0.31, 0.31, 0.30), Color(1.0, 0.40, 0.65))
