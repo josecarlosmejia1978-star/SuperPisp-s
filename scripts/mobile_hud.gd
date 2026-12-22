@@ -37,6 +37,27 @@ func _process(_delta: float) -> void:
         health_bar.value = player.health
         energy_bar.value = player.energy
 
+
+func _style_progress_bar(bar: ProgressBar, fill_color: Color, background_color: Color) -> void:
+    var track := StyleBoxFlat.new()
+    track.bg_color = background_color
+    track.corner_radius_top_left = 7
+    track.corner_radius_top_right = 7
+    track.corner_radius_bottom_left = 7
+    track.corner_radius_bottom_right = 7
+    track.content_margin_left = 2
+    track.content_margin_right = 2
+    track.content_margin_top = 2
+    track.content_margin_bottom = 2
+    var fill := StyleBoxFlat.new()
+    fill.bg_color = fill_color
+    fill.corner_radius_top_left = 6
+    fill.corner_radius_top_right = 6
+    fill.corner_radius_bottom_left = 6
+    fill.corner_radius_bottom_right = 6
+    bar.add_theme_stylebox_override("background", track)
+    bar.add_theme_stylebox_override("fill", fill)
+
 func _build_status(root: Control) -> void:
     var panel := PanelContainer.new()
     panel.position = Vector2(16, 14)
@@ -63,6 +84,7 @@ func _build_status(root: Control) -> void:
     health_bar.max_value = 100
     health_bar.value = 100
     health_bar.show_percentage = false
+    _style_progress_bar(health_bar, Color(0.18, 0.88, 0.38), Color(0.12, 0.15, 0.22))
     health_bar.custom_minimum_size.y = 13
     column.add_child(_labelled_bar("VIDA", health_bar))
 
@@ -70,6 +92,7 @@ func _build_status(root: Control) -> void:
     energy_bar.max_value = 100
     energy_bar.value = 100
     energy_bar.show_percentage = false
+    _style_progress_bar(energy_bar, Color(0.12, 0.72, 1.0), Color(0.12, 0.15, 0.22))
     energy_bar.custom_minimum_size.y = 13
     column.add_child(_labelled_bar("ENERGÍA", energy_bar))
 
@@ -107,6 +130,7 @@ func _build_boss_status(root: Control) -> void:
     boss_bar.value = 320
     boss_bar.custom_minimum_size.y = 17
     boss_bar.show_percentage = false
+    _style_progress_bar(boss_bar, Color(0.92, 0.20, 0.22), Color(0.12, 0.15, 0.22))
     column.add_child(boss_bar)
 
     boss_pattern = Label.new()
