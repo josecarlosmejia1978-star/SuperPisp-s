@@ -98,6 +98,27 @@ func _build_body() -> void:
     mouth.material_override = _mat(Color(0.16, 0.04, 0.08))
     visual.add_child(mouth)
 
+    # Brazos y puños para que el jefe tenga una silueta humana de villano.
+    for side in [-1.0, 1.0]:
+        var arm := MeshInstance3D.new()
+        var arm_mesh := CapsuleMesh.new()
+        arm_mesh.radius = 0.20
+        arm_mesh.height = 0.92
+        arm.mesh = arm_mesh
+        arm.position = Vector3(side * 0.72, 0.28, -0.02)
+        arm.rotation.z = -side * 0.20
+        arm.material_override = _mat(Color(0.30, 0.12, 0.23))
+        visual.add_child(arm)
+
+        var fist := MeshInstance3D.new()
+        var fist_mesh := SphereMesh.new()
+        fist_mesh.radius = 0.19
+        fist_mesh.height = 0.38
+        fist.mesh = fist_mesh
+        fist.position = Vector3(side * 0.79, -0.22, -0.06)
+        fist.material_override = _mat(Color(0.88, 0.62, 0.48))
+        visual.add_child(fist)
+
 func _mat(color: Color) -> StandardMaterial3D:
     var m := StandardMaterial3D.new()
     m.albedo_color = color
