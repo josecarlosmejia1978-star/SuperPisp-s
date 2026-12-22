@@ -21,8 +21,10 @@ func _mat(color: Color, metallic := 0.0) -> StandardMaterial3D:
     var m := StandardMaterial3D.new()
     m.albedo_color = color
     m.metallic = metallic
-    m.roughness = 0.72
+    m.roughness = 0.82
     m.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
+    m.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
+    m.specular_mode = BaseMaterial3D.SPECULAR_TOON
     return m
 
 func _part(parent: Node3D, name: String, mesh: PrimitiveMesh, pos: Vector3, color: Color, rot := Vector3.ZERO) -> MeshInstance3D:
