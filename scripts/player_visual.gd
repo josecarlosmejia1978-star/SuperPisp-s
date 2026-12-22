@@ -1,0 +1,112 @@
+extends Node3D
+class_name PisposVisual
+
+var wing_left: Node3D
+var wing_right: Node3D
+var tail: Node3D
+var wing_phase := 0.0
+
+func _ready() -> void:
+    _build_character()
+
+func _process(delta: float) -> void:
+    wing_phase += delta * (8.0 if Input.is_action_pressed("fly") else 2.2)
+    if is_instance_valid(wing_left):
+        wing_left.rotation.z = 0.48 + sin(wing_phase) * (0.12 if Input.is_action_pressed("fly") else 0.035)
+        wing_right.rotation.z = -0.48 - sin(wing_phase) * (0.12 if Input.is_action_pressed("fly") else 0.035)
+    if is_instance_valid(tail):
+        tail.rotation.x = sin(wing_phase * 0.65) * 0.12
+
+func _mat(color: Color, metallic := 0.0) -> StandardMaterial3D:
+    var m := StandardMaterial3D.new()
+    m.albedo_color = color
+    m.metallic = metallic
+    m.roughness = 0.72
+    m.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
+    return m
+
+func _part(parent: Node3D, name: String, mesh: PrimitiveMesh, pos: Vector3, color: Color, rot := Vector3.ZERO) -> MeshInstance3D:
+    var node := MeshInstance3D.new()
+    node.name = name
+    node.mesh = mesh
+    node.position = pos
+    node.rotation = rot
+    node.material_override = _mat(color)
+    parent.add_child(node)
+    return node
+
+func _sphere(parent: Node3D, name: String, pos: Vector3, scale: Vector3, color: Color) -> MeshInstance3D:
+    var mesh := SphereMesh.new()
+    mesh.radius = 0.5
+    mesh.height = 1.0
+    var node := _part(parent, name, mesh, pos, color)
+    node.scale = scale
+    return node
+
+func _box(parent: Node3D, name: String, pos: Vector3, size: Vector3, color: Color, rot := Vector3.ZERO) -> MeshInstance3D:
+    var mesh := BoxMesh.new()
+    mesh.size = size
+    return _part(parent, name, mesh, pos, color, rot)
+
+func _build_character() -> void:
+    var pink := _mat(Color(0.94, 0.16, 0.48))
+    var pale_pink := Color(1.0, 0.58, 0.72)
+    var green := Color(0.18, 0.78, 0.53)
+    var blue := Color(0.20, 0.48, 0.91)
+    var dark := Color(0.10, 0.10, 0.20)
+    var skin := Color(0.94, 0.66, 0.62)
+
+    # Torso, belt and head
+    _sphere(self, "Torso", Vector3(0, 1.08, 0), Vector3(0.66, 0.86, 0.38), Color(0.94,0.18,0.48))
+    _box(self, "Belt", Vector3(0, 0.58, 0), Vector3(0.72,0.16,0.42), blue)
+    _sphere(self, "Buckle", Vector3(0,0.59,-0.22), Vector3(0.18,0.18,0.08), Color(1,0.85,0.2))
+    _sphere(self, "Head", Vector3(0, 2.05, 0), Vector3(0.48,0.55,0.43), skin)
+    _sphere(self, "Hair", Vector3(0,2.39,0.02), Vector3(0.5,0.23,0.44), dark)
+    _sphere(self, "EyeLeft", Vector3(-0.17,2.12,-0.37), Vector3(0.07,0.11,0.045), Color.WHITE)
+    _sphere(self, "EyeRight", Vector3(0.17,2.12,-0.37), Vector3(0.07,0.11,0.045), Color.WHITE)
+    _sphere(self, "PupilLeft", Vector3(-0.16,2.11,-0.41), Vector3(0.035,0.06,0.025), dark)
+    _sphere(self, "PupilRight", Vector3(0.18,2.11,-0.41), Vector3(0.035,0.06,0.025), dark)
+    _box(self, "Mask", Vector3(0,2.18,-0.37), Vector3(0.58,0.16,0.055), green)
+    _sphere(self, "Mouth", Vector3(0,1.91,-0.39), Vector3(0.13,0.045,0.035), dark)
+
+    # Arms and oversized green gloves
+    for side in [-1.0, 1.0]:
+        _sphere(self, "Shoulder", Vector3(side*0.48,1.48,0), Vector3(0.25,0.27,0.27), pale_pink)
+        _box(self, "Forearm", Vector3(side*0.67,1.15,0), Vector3(0.25,0.58,0.25), pale_pink, Vector3(0,0,side*0.18))
+        _sphere(self, "Glove", Vector3(side*0.72,0.82,-0.02), Vector3(0.28,0.25,0.28), green)
+
+    # Legs and blue boots
+    for side in [-1.0, 1.0]:
+        _box(self, "Thigh", Vector3(side*0.22,0.35,0), Vector3(0.28,0.55,0.32), Color(0.94,0.18,0.48))
+        _box(self, "Boot", Vector3(side*0.23,-0.03,-0.04), Vector3(0.34,0.38,0.48), blue)
+        _box(self, "BootToe", Vector3(side*0.23,-0.16,-0.29), Vector3(0.34,0.16,0.30), Color(0.12,0.34,0.78))
+
+    # Butterfly wings with four bright panels and dark vein lines
+    wing_left = _make_wing(-1.0, green, Color(1.0,0.42,0.62), Color(0.98,0.76,0.24))
+    wing_right = _make_wing(1.0, Color(0.24,0.78,0.84), Color(1.0,0.42,0.62), Color(0.98,0.76,0.24))
+    # Flexible segmented tail
+    tail = Node3D.new()
+    tail.name = "DesmayadoraTail"
+    tail.position = Vector3(0,0.62,0.28)
+    add_child(tail)
+    for i in range(4):
+        _sphere(tail, "TailSegment", Vector3(0, -float(i)*0.15, 0.16+float(i)*0.13), Vector3(0.13,0.15,0.18), Color(0.94,0.18,0.48))
+    _sphere(tail, "TailTip", Vector3(0,-0.62,0.72), Vector3(0.2,0.16,0.24), green)
+
+    # Chest emblem: stylized eye
+    _sphere(self, "ChestEmblem", Vector3(0,1.28,-0.365), Vector3(0.2,0.14,0.045), Color(0.12,0.55,0.92))
+    _sphere(self, "ChestEye", Vector3(0,1.28,-0.405), Vector3(0.065,0.08,0.025), Color.WHITE)
+
+func _make_wing(side: float, lower_color: Color, tip_color: Color, upper_color: Color) -> Node3D:
+    var wing := Node3D.new()
+    wing.name = "WingLeft" if side < 0 else "WingRight"
+    wing.position = Vector3(side*0.38,1.45,0.18)
+    add_child(wing)
+    var upper := _sphere(wing,"UpperWing",Vector3(side*0.55,0.48,0),Vector3(0.68,0.88,0.10),upper_color)
+    upper.rotation.z = -side*0.5
+    var lower := _sphere(wing,"LowerWing",Vector3(side*0.55,-0.42,0),Vector3(0.55,0.72,0.10),lower_color)
+    lower.rotation.z = side*0.42
+    var tip := _sphere(wing,"WingTip",Vector3(side*0.95,0.95,0.01),Vector3(0.42,0.55,0.11),tip_color)
+    tip.rotation.z = -side*0.55
+    _sphere(wing,"WingSpot",Vector3(side*0.72,0.63,-0.08),Vector3(0.2,0.24,0.05),Color(0.98,0.9,0.58))
+    return wing
