@@ -85,11 +85,35 @@ func _build_character() -> void:
     _sphere(self, "EmblemaOjo", Vector3(0, 1.30, -0.475), Vector3(0.17, 0.105, 0.035), Color(0.10, 0.26, 0.52))
     _sphere(self, "EmblemaPupila", Vector3(0, 1.30, -0.505), Vector3(0.045, 0.075, 0.022), Color.WHITE)
 
+    # Anatomía de superhéroe de cómic: pecho ancho, deltoides y brazos potentes.
+    _sphere(self, "PectoralLeft", Vector3(-0.19, 1.38, -0.285), Vector3(0.34, 0.25, 0.19), Color(1.0, 0.30, 0.58))
+    _sphere(self, "PectoralRight", Vector3(0.19, 1.38, -0.285), Vector3(0.34, 0.25, 0.19), Color(1.0, 0.30, 0.58))
+    _sphere(self, "DeltoidLeft", Vector3(-0.49, 1.48, 0.0), Vector3(0.31, 0.31, 0.30), Color(1.0, 0.40, 0.65))
+    _sphere(self, "DeltoidRight", Vector3(0.49, 1.48, 0.0), Vector3(0.31, 0.31, 0.30), Color(1.0, 0.40, 0.65))
+    _sphere(self, "BicepLeft", Vector3(-0.58, 1.25, -0.015), Vector3(0.23, 0.34, 0.24), Color(0.96, 0.24, 0.53))
+    _sphere(self, "BicepRight", Vector3(0.58, 1.25, -0.015), Vector3(0.23, 0.34, 0.24), Color(0.96, 0.24, 0.53))
+    _sphere(self, "TricepLeft", Vector3(-0.59, 1.24, 0.16), Vector3(0.20, 0.30, 0.20), Color(0.79, 0.12, 0.40))
+    _sphere(self, "TricepRight", Vector3(0.59, 1.24, 0.16), Vector3(0.20, 0.30, 0.20), Color(0.79, 0.12, 0.40))
+
+    # Abdominales marcados y oblicuos de estilo ilustración de cómic.
+    for row in range(3):
+        var abdominal_y := 1.12 - float(row) * 0.19
+        for side in [-1.0, 1.0]:
+            _sphere(self, "Abdominal", Vector3(side * 0.105, abdominal_y, -0.315), Vector3(0.105, 0.105, 0.075), Color(0.82, 0.12, 0.41))
+    _sphere(self, "ObliqueLeft", Vector3(-0.27, 0.91, -0.22), Vector3(0.12, 0.25, 0.13), Color(0.84, 0.13, 0.42))
+    _sphere(self, "ObliqueRight", Vector3(0.27, 0.91, -0.22), Vector3(0.12, 0.25, 0.13), Color(0.84, 0.13, 0.42))
+
     # Arms and oversized green gloves
     for side in [-1.0, 1.0]:
         _sphere(self, "Shoulder", Vector3(side*0.48,1.48,0), Vector3(0.25,0.27,0.27), pale_pink)
         _box(self, "Forearm", Vector3(side*0.67,1.15,0), Vector3(0.25,0.58,0.25), pale_pink, Vector3(0,0,side*0.18))
         _sphere(self, "Glove", Vector3(side*0.72,0.82,-0.02), Vector3(0.28,0.25,0.28), green)
+
+    # Muslos grandes y definidos, manteniendo las botas azules características.
+    _sphere(self, "QuadricepsLeft", Vector3(-0.23, 0.34, -0.035), Vector3(0.19, 0.31, 0.19), Color(1.0, 0.32, 0.58))
+    _sphere(self, "QuadricepsRight", Vector3(0.23, 0.34, -0.035), Vector3(0.19, 0.31, 0.19), Color(1.0, 0.32, 0.58))
+    _sphere(self, "KneeLeft", Vector3(-0.23, 0.10, -0.12), Vector3(0.17, 0.16, 0.17), Color(0.96, 0.22, 0.51))
+    _sphere(self, "KneeRight", Vector3(0.23, 0.10, -0.12), Vector3(0.17, 0.16, 0.17), Color(0.96, 0.22, 0.51))
 
     # Legs and blue boots
     for side in [-1.0, 1.0]:
