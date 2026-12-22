@@ -33,7 +33,7 @@ func _process(delta: float) -> void:
 
     if is_instance_valid(torso):
         var breath := sin(body_phase * 0.45) * 0.012
-        torso.scale = Vector3(0.66 + breath, 0.86 + breath * 1.5, 0.38 + breath)
+        torso.scale = Vector3(0.74 + breath, 0.88 + breath * 1.5, 0.42 + breath)
 
     var arm_swing := sin(body_phase) * (0.62 if moving else 0.035)
     var leg_swing := sin(body_phase + PI) * (0.68 if moving else 0.025)
@@ -93,7 +93,7 @@ func _build_character() -> void:
     var skin := Color(0.94, 0.66, 0.62)
 
     # Torso, belt and head
-    torso = _sphere(self, "Torso", Vector3(0, 1.08, 0), Vector3(0.66, 0.86, 0.38), Color(0.94,0.18,0.48))
+    torso = _sphere(self, "Torso", Vector3(0, 1.08, 0), Vector3(0.74, 0.88, 0.42), Color(0.94,0.18,0.48))
     _box(self, "Belt", Vector3(0, 0.58, 0), Vector3(0.72,0.16,0.42), blue)
     _sphere(self, "Buckle", Vector3(0,0.59,-0.22), Vector3(0.18,0.18,0.08), Color(1,0.85,0.2))
     _sphere(self, "Head", Vector3(0, 2.05, 0), Vector3(0.48,0.55,0.43), skin)
@@ -108,10 +108,10 @@ func _build_character() -> void:
     # Anatomía principal definida debajo: se evita duplicar pecho y emblema.
 
     # Anatomía de superhéroe de cómic: pecho ancho, deltoides y brazos potentes.
-    _sphere(self, "PectoralLeft", Vector3(-0.19, 1.38, -0.285), Vector3(0.34, 0.25, 0.19), Color(1.0, 0.30, 0.58))
-    _sphere(self, "PectoralRight", Vector3(0.19, 1.38, -0.285), Vector3(0.34, 0.25, 0.19), Color(1.0, 0.30, 0.58))
-    _sphere(self, "DeltoidLeft", Vector3(-0.49, 1.48, 0.0), Vector3(0.31, 0.31, 0.30), Color(1.0, 0.40, 0.65))
-    _sphere(self, "DeltoidRight", Vector3(0.49, 1.48, 0.0), Vector3(0.31, 0.31, 0.30), Color(1.0, 0.40, 0.65))
+    _sphere(self, "PectoralLeft", Vector3(-0.21, 1.38, -0.31), Vector3(0.38, 0.27, 0.20), Color(1.0, 0.30, 0.58))
+    _sphere(self, "PectoralRight", Vector3(0.21, 1.38, -0.31), Vector3(0.38, 0.27, 0.20), Color(1.0, 0.30, 0.58))
+    _sphere(self, "DeltoidLeft", Vector3(-0.53, 1.48, 0.0), Vector3(0.34, 0.33, 0.31), Color(1.0, 0.40, 0.65))
+    _sphere(self, "DeltoidRight", Vector3(0.53, 1.48, 0.0), Vector3(0.34, 0.33, 0.31), Color(1.0, 0.40, 0.65))
     _sphere(self, "BicepLeft", Vector3(-0.58, 1.25, -0.015), Vector3(0.23, 0.34, 0.24), Color(0.96, 0.24, 0.53))
     _sphere(self, "BicepRight", Vector3(0.58, 1.25, -0.015), Vector3(0.23, 0.34, 0.24), Color(0.96, 0.24, 0.53))
     _sphere(self, "TricepLeft", Vector3(-0.59, 1.24, 0.16), Vector3(0.20, 0.30, 0.20), Color(0.79, 0.12, 0.40))
@@ -128,11 +128,11 @@ func _build_character() -> void:
     # Brazos articulados: pivotes en hombros para animar carrera y vuelo.
     arm_left = Node3D.new()
     arm_left.name = "ArmLeftPivot"
-    arm_left.position = Vector3(-0.48, 1.48, 0)
+    arm_left.position = Vector3(-0.53, 1.48, 0)
     add_child(arm_left)
     arm_right = Node3D.new()
     arm_right.name = "ArmRightPivot"
-    arm_right.position = Vector3(0.48, 1.48, 0)
+    arm_right.position = Vector3(0.53, 1.48, 0)
     add_child(arm_right)
     for side in [-1.0, 1.0]:
         var arm_pivot: Node3D = arm_left if side < 0 else arm_right
