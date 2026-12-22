@@ -148,26 +148,29 @@ func _on_power_activated(power_name: String, quip: String) -> void:
     speech_label.text = power_name + "  •  " + quip
 
 func _build_touch_controls(root: Control) -> void:
-    _add_hold_button(root, "◀", Vector2(20, -112), "move_left", false)
-    _add_hold_button(root, "▶", Vector2(160, -112), "move_right", false)
-    _add_hold_button(root, "▲", Vector2(90, -182), "move_forward", false)
-    _add_hold_button(root, "▼", Vector2(90, -42), "move_back", false)
-    _add_hold_button(root, "SALTAR", Vector2(-210, -190), "jump", true)
-    _add_hold_button(root, "VOLAR", Vector2(-105, -190), "fly", true)
-    _add_hold_button(root, "PISPÓS", Vector2(-210, -112), "pispos", true)
-    _add_hold_button(root, "MANOS", Vector2(-105, -112), "hands", true)
-    _add_hold_button(root, "COLA", Vector2(-158, -42), "tail", true)
+    # Cruceta compacta a la izquierda, con margen inferior para distintas pantallas.
+    _add_hold_button(root, "◀", Vector2(14, -116), "move_left", false)
+    _add_hold_button(root, "▶", Vector2(142, -116), "move_right", false)
+    _add_hold_button(root, "▲", Vector2(78, -178), "move_forward", false)
+    _add_hold_button(root, "▼", Vector2(78, -54), "move_back", false)
+    # Acciones agrupadas a la derecha y completamente dentro del área visible.
+    _add_hold_button(root, "SALTAR", Vector2(-174, -178), "jump", true)
+    _add_hold_button(root, "VOLAR", Vector2(-88, -178), "fly", true)
+    _add_hold_button(root, "PISPÓS", Vector2(-174, -116), "pispos", true)
+    _add_hold_button(root, "MANOS", Vector2(-88, -116), "hands", true)
+    _add_hold_button(root, "COLA", Vector2(-131, -54), "tail", true)
 
 func _add_hold_button(root: Control, caption: String, offset: Vector2, action: String, right_side: bool) -> void:
     var button := Button.new()
     button.text = caption
-    button.size = Vector2(82, 62)
-    button.add_theme_font_size_override("font_size", 14)
+    button.size = Vector2(76, 52)
+    button.add_theme_font_size_override("font_size", 12)
     button.anchor_left = 1.0 if right_side else 0.0
     button.anchor_right = 1.0 if right_side else 0.0
     button.anchor_top = 1.0
     button.anchor_bottom = 1.0
     button.position = offset
+    button.focus_mode = Control.FOCUS_NONE
     root.add_child(button)
     button.button_down.connect(func(): Input.action_press(action))
     button.button_up.connect(func(): Input.action_release(action))
