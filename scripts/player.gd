@@ -99,6 +99,8 @@ func use_power(power_name: String, cost: float, radius: float, damage: float) ->
         return
     energy -= cost
     attack_cooldown = 0.55
+    if visual.has_method("play_attack"):
+        visual.call("play_attack", power_name)
     _spawn_power_effect(power_name, radius)
     var hit_count := 0
     for enemy in get_tree().get_nodes_in_group("enemies"):
