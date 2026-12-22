@@ -181,6 +181,10 @@ func _make_wing(side: float, lower_color: Color, tip_color: Color, upper_color: 
     wing.position = Vector3(side * 0.42, 1.50, 0.24)
     add_child(wing)
 
+    # Membrana continua detrás de los lóbulos: evita que parezcan discos flotantes.
+    var membrane := _sphere(wing, "WingMembrane", Vector3(side * 0.70, 0.04, 0.005), Vector3(1.22, 1.34, 0.065), Color(0.16, 0.10, 0.28))
+    membrane.rotation.z = -side * 0.10
+
     # Silueta oscura de borde: separa visualmente los cuatro lóbulos.
     _sphere(wing, "UpperInnerEdge", Vector3(side * 0.40, 0.48, -0.07), Vector3(0.59, 0.82, 0.075), Color(0.12, 0.10, 0.25))
     _sphere(wing, "UpperOuterEdge", Vector3(side * 1.02, 0.57, -0.07), Vector3(0.53, 0.70, 0.07), Color(0.12, 0.10, 0.25))
