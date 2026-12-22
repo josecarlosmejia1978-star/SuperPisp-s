@@ -153,6 +153,22 @@ func _spawn_power_effect(power_name: String, radius: float) -> void:
         spark.position = Vector3(0, 0.45, -0.55)
         effect.add_child(spark)
 
+    # Chispas radiales para que cada poder tenga un impacto más legible en pantalla.
+    for i in range(8):
+        var angle := TAU * float(i) / 8.0
+        var spark := MeshInstance3D.new()
+        var spark_mesh := SphereMesh.new()
+        spark_mesh.radius = 0.075 if power_name == "Pispós" else 0.055
+        spark_mesh.height = spark_mesh.radius * 2.0
+        spark.mesh = spark_mesh
+        spark.material_override = material
+        spark.position = Vector3(cos(angle) * 0.35, 0.12 + sin(angle) * 0.22, -0.18)
+        effect.add_child(spark)
+        var spark_tween := create_tween()
+        spark_tween.tween_property(spark, "position", Vector3(cos(angle) * radius * 0.72, 0.12 + sin(angle) * radius * 0.42, -0.18), 0.34).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+        spark_tween.parallel().tween_property(spark, "scale", Vector3.ZERO, 0.34)
+        spark_tween.tween_callback(spark.queue_free)
+
     var tween := create_tween()
     tween.set_parallel(true)
     tween.tween_property(ring_node, "scale", Vector3.ONE * clampf(radius * 0.42, 1.2, 2.4), 0.38).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
