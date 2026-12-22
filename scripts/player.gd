@@ -2,6 +2,7 @@ extends CharacterBody3D
 class_name SuperPisposPlayer
 
 signal power_activated(power_name: String, quip: String)
+signal stats_changed(health_value: float, energy_value: float)
 
 @export var move_speed := 7.0
 @export var acceleration := 22.0
@@ -15,6 +16,7 @@ var is_gliding := false
 var attack_cooldown := 0.0
 var camera_yaw := 0.0
 var animation_clock := 0.0
+var damage_flash := 0.0
 
 @onready var pivot: Node3D = $CameraPivot
 @onready var visual: Node3D = $Visual
@@ -41,6 +43,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _physics_process(delta: float) -> void:
     animation_clock += delta
     attack_cooldown = maxf(0.0, attack_cooldown - delta)
+    damage_flash = maxf(0.0, damage_flash - delta)
     var input_2d := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
     var basis := Basis(Vector3.UP, camera_yaw)
     var direction := (basis * Vector3(input_2d.x, 0.0, input_2d.y)).normalized()
@@ -82,6 +85,7 @@ func _physics_process(delta: float) -> void:
     if Input.is_action_just_pressed("tail"):
         use_power("Cola que desmaya", 15.0, 4.0, 28.0)
 
+    stats_changed.emit(health, energy)
     pivot.rotation.y = camera_yaw
     move_and_slide()
 
@@ -101,3 +105,10 @@ func use_power(power_name: String, cost: float, radius: float, damage: float) ->
     if hit_count == 0:
         quip = "¡Qué silencio! ¿Se fueron todos o se escondieron?"
     power_activated.emit(power_name, quip)
+
+func receive_damage(amount: float) -> void:
+    health = maxf(0.0, health - amount)
+    damage_flash = 0.2
+    if health <= 0.0:
+        print("SUPER PISPÓS: ¡Esto no estaba en el guion!")
+        get_tree().reload_current_scene()
