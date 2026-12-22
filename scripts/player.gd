@@ -52,7 +52,9 @@ func _physics_process(delta: float) -> void:
     if moving:
         velocity.x = move_toward(velocity.x, direction.x * move_speed, acceleration * delta)
         velocity.z = move_toward(velocity.z, direction.z * move_speed, acceleration * delta)
-        visual.rotation.y = lerp_angle(visual.rotation.y, atan2(direction.x, direction.z), 12.0 * delta)
+        # El modelo mira hacia -Z; orientar la cara hacia el sentido real de desplazamiento.
+        var facing_yaw := atan2(-direction.x, -direction.z)
+        visual.rotation.y = lerp_angle(visual.rotation.y, facing_yaw, 12.0 * delta)
     else:
         velocity.x = move_toward(velocity.x, 0.0, acceleration * delta)
         velocity.z = move_toward(velocity.z, 0.0, acceleration * delta)
