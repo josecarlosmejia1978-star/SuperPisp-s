@@ -188,16 +188,16 @@ func _make_wing(side: float, lower_color: Color, tip_color: Color, upper_color: 
     _sphere(wing, "LowerOuterEdge", Vector3(side * 0.96, -0.44, 0.02), Vector3(0.47, 0.59, 0.07), Color(0.12, 0.10, 0.25))
 
     # Cuatro paneles de color, ligeramente separados para que se lea la forma de mariposa.
-    var upper_inner := _sphere(wing, "UpperInner", Vector3(side * 0.40, 0.48, 0.085), Vector3(0.53, 0.75, 0.055), upper_color)
+    var upper_inner := _sphere(wing, "UpperInner", Vector3(side * 0.40, 0.48, -0.055), Vector3(0.53, 0.75, 0.055), upper_color)
     upper_inner.rotation.z = -side * 0.30
-    var upper_outer := _sphere(wing, "UpperOuter", Vector3(side * 1.02, 0.57, 0.085), Vector3(0.47, 0.63, 0.05), tip_color)
+    var upper_outer := _sphere(wing, "UpperOuter", Vector3(side * 1.02, 0.57, -0.055), Vector3(0.47, 0.63, 0.05), tip_color)
     upper_outer.rotation.z = -side * 0.52
-    var lower_inner := _sphere(wing, "LowerInner", Vector3(side * 0.40, -0.40, 0.09), Vector3(0.47, 0.59, 0.055), lower_color)
+    var lower_inner := _sphere(wing, "LowerInner", Vector3(side * 0.40, -0.40, -0.055), Vector3(0.47, 0.59, 0.055), lower_color)
     lower_inner.rotation.z = side * 0.28
-    var lower_outer := _sphere(wing, "LowerOuter", Vector3(side * 0.96, -0.44, 0.09), Vector3(0.41, 0.52, 0.05), upper_color)
+    var lower_outer := _sphere(wing, "LowerOuter", Vector3(side * 0.96, -0.44, -0.055), Vector3(0.41, 0.52, 0.05), upper_color)
     lower_outer.rotation.z = side * 0.48
 
     # Ocelos dorados visibles desde la cámara trasera.
-    _sphere(wing, "UpperEye", Vector3(side * 0.78, 0.60, 0.15), Vector3(0.13, 0.17, 0.025), Color(1.0, 0.91, 0.58))
-    _sphere(wing, "LowerEye", Vector3(side * 0.78, -0.43, 0.15), Vector3(0.11, 0.14, 0.025), Color(0.98, 0.88, 0.52))
+    _sphere(wing, "UpperEye", Vector3(side * 0.78, 0.60, -0.105), Vector3(0.13, 0.17, 0.025), Color(1.0, 0.91, 0.58))
+    _sphere(wing, "LowerEye", Vector3(side * 0.78, -0.43, -0.105), Vector3(0.11, 0.14, 0.025), Color(0.98, 0.88, 0.52))
     return wing
