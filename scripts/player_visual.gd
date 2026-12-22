@@ -107,7 +107,10 @@ func _build_character() -> void:
     _sphere(self, "EyeRight", Vector3(0.17,2.12,-0.37), Vector3(0.07,0.11,0.045), Color.WHITE)
     _sphere(self, "PupilLeft", Vector3(-0.16,2.11,-0.41), Vector3(0.035,0.06,0.025), dark)
     _sphere(self, "PupilRight", Vector3(0.18,2.11,-0.41), Vector3(0.035,0.06,0.025), dark)
+    _box(self, "EyebrowLeft", Vector3(-0.17,2.25,-0.405), Vector3(0.15,0.045,0.035), dark, Vector3(0, 0, -0.12))
+    _box(self, "EyebrowRight", Vector3(0.17,2.25,-0.405), Vector3(0.15,0.045,0.035), dark, Vector3(0, 0, 0.12))
     _box(self, "Mask", Vector3(0,2.18,-0.37), Vector3(0.58,0.16,0.055), green)
+    _sphere(self, "Nose", Vector3(0,2.00,-0.425), Vector3(0.07,0.07,0.045), Color(0.86, 0.48, 0.48))
     _sphere(self, "Mouth", Vector3(0,1.91,-0.39), Vector3(0.13,0.045,0.035), dark)
 
     # Anatomía principal definida debajo: se evita duplicar pecho y emblema.
