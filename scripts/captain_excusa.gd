@@ -190,15 +190,19 @@ func take_damage(amount: float, power_name: String) -> void:
     if defeated_state:
         return
     health = maxf(0.0, health - amount)
-    _spawn_impact(global_position + Vector3.UP * 1.5, Color(1.0, 0.9, 0.25), 1.25)
+    _spawn_impact(global_position + Vector3.UP * 1.5, Color(1.0, 0.9, 0.25), 1.55)
+    _spawn_hit_burst()
     if body_material:
         body_material.albedo_color = Color(1.0, 0.35, 0.25)
     if is_instance_valid(attack_tween):
         attack_tween.kill()
     attack_tween = create_tween()
-    attack_tween.tween_property(visual, "position:x", 0.18, 0.045)
-    attack_tween.tween_property(visual, "position:x", -0.18, 0.045)
+    attack_tween.tween_property(visual, "position:x", 0.22, 0.045)
+    attack_tween.tween_property(visual, "position:x", -0.22, 0.045)
     attack_tween.tween_property(visual, "position:x", 0.0, 0.045)
+    attack_tween.parallel().tween_property(visual, "scale", Vector3(1.12, 0.92, 1.12), 0.07)
+    attack_tween.tween_property(visual, "scale", Vector3(0.96, 1.06, 0.96), 0.08)
+    attack_tween.tween_property(visual, "scale", Vector3.ONE, 0.10)
     stats_changed.emit(health, max_health, "¡Eso va contra el reglamento!")
     if health <= 0.0:
         _play_defeat_sequence()
@@ -206,6 +210,23 @@ func take_damage(amount: float, power_name: String) -> void:
         await get_tree().create_timer(0.16).timeout
         if is_instance_valid(body_material) and not defeated_state:
             body_material.albedo_color = Color(0.22, 0.10, 0.16)
+
+
+func _spawn_hit_burst() -> void:
+    var ring := MeshInstance3D.new()
+    var torus := TorusMesh.new()
+    torus.inner_radius = 0.28
+    torus.outer_radius = 0.42
+    ring.mesh = torus
+    var mat := _mat(Color(1.0, 0.88, 0.2))
+    ring.material_override = mat
+    get_tree().current_scene.add_child(ring)
+    ring.global_position = global_position + Vector3.UP * 1.45
+    ring.scale = Vector3(0.18, 0.18, 0.18)
+    var tw := create_tween()
+    tw.tween_property(ring, "scale", Vector3(2.4, 2.4, 2.4), 0.20)
+    tw.parallel().tween_property(mat, "albedo_color:a", 0.0, 0.20)
+    tw.tween_callback(ring.queue_free)
 
 func _play_defeat_sequence() -> void:
     defeated_state = true
