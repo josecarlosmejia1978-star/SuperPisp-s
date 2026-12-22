@@ -1,6 +1,8 @@
 extends CharacterBody3D
 class_name SuperPisposPlayer
 
+signal power_activated(power_name: String, quip: String)
+
 @export var move_speed := 7.0
 @export var acceleration := 22.0
 @export var jump_velocity := 7.0
@@ -12,9 +14,16 @@ var health := 100.0
 var is_gliding := false
 var attack_cooldown := 0.0
 var camera_yaw := 0.0
+var animation_clock := 0.0
 
 @onready var pivot: Node3D = $CameraPivot
 @onready var visual: Node3D = $Visual
+
+const QUIPS := {
+    "Pispós": ["¡Un poquito de brillo y a dormir!", "No te muevas... bueno, tampoco ibas muy rápido."],
+    "Manos que cortan": ["¡Esto sí que es un recorte de presupuesto!", "Te faltó calle... y ahora te falta equilibrio."],
+    "Cola que desmaya": ["¡Te llegó el correo: asunto, siesta!", "No es personal. Es mi cola trabajando."]
+}
 
 func _ready() -> void:
     add_to_group("player")
@@ -30,12 +39,14 @@ func _unhandled_input(event: InputEvent) -> void:
         Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 func _physics_process(delta: float) -> void:
+    animation_clock += delta
     attack_cooldown = maxf(0.0, attack_cooldown - delta)
     var input_2d := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
     var basis := Basis(Vector3.UP, camera_yaw)
     var direction := (basis * Vector3(input_2d.x, 0.0, input_2d.y)).normalized()
+    var moving := direction.length() > 0.05
 
-    if direction.length() > 0.05:
+    if moving:
         velocity.x = move_toward(velocity.x, direction.x * move_speed, acceleration * delta)
         velocity.z = move_toward(velocity.z, direction.z * move_speed, acceleration * delta)
         visual.rotation.y = lerp_angle(visual.rotation.y, atan2(direction.x, direction.z), 12.0 * delta)
@@ -53,6 +64,16 @@ func _physics_process(delta: float) -> void:
         if is_gliding:
             velocity.y = maxf(velocity.y, -1.5)
             energy = maxf(0.0, energy - 22.0 * delta)
+
+    if is_on_floor() and moving:
+        visual.position.y = 0.035 + absf(sin(animation_clock * 11.0)) * 0.055
+        visual.rotation.z = sin(animation_clock * 5.5) * 0.035
+    elif is_gliding:
+        visual.position.y = 0.10 + sin(animation_clock * 7.0) * 0.035
+        visual.rotation.z = lerp(visual.rotation.z, -0.12, delta * 4.0)
+    else:
+        visual.position.y = lerp(visual.position.y, 0.0, delta * 7.0)
+        visual.rotation.z = lerp(visual.rotation.z, 0.0, delta * 7.0)
 
     if Input.is_action_just_pressed("pispos"):
         use_power("Pispós", 18.0, 4.5, 24.0)
@@ -75,5 +96,8 @@ func use_power(power_name: String, cost: float, radius: float, damage: float) ->
             if enemy.has_method("take_damage"):
                 enemy.take_damage(damage, power_name)
                 hit_count += 1
+    var lines: Array = QUIPS[power_name]
+    var quip: String = lines[randi() % lines.size()]
     if hit_count == 0:
-        print("%s: ¡Mucho ruido para tan poco villano!" % power_name)
+        quip = "¡Qué silencio! ¿Se fueron todos o se escondieron?"
+    power_activated.emit(power_name, quip)
