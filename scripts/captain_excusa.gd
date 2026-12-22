@@ -13,6 +13,7 @@ var pattern_index := 0
 var tell_clock := 0.0
 var attacking := false
 var attack_direction := Vector3.FORWARD
+var hit_knockback := Vector3.ZERO
 var body_material: StandardMaterial3D
 var visual: Node3D
 var defeated_state := false
@@ -155,7 +156,11 @@ func _physics_process(delta: float) -> void:
     var distance := offset.length()
     if distance > 0.1 and not attacking:
         look_at(Vector3(player.global_position.x, global_position.y, player.global_position.z), Vector3.UP)
-    if attacking:
+    if hit_knockback.length() > 0.15:
+        velocity.x = hit_knockback.x
+        velocity.z = hit_knockback.z
+        hit_knockback = hit_knockback.move_toward(Vector3.ZERO, 20.0 * delta)
+    elif attacking:
         tell_clock -= delta
         if tell_clock <= 0.0:
             _execute_pattern()
@@ -261,6 +266,10 @@ func take_damage(amount: float, power_name: String) -> void:
     if defeated_state:
         return
     health = maxf(0.0, health - amount)
+    var recoil_direction := global_position - (player.global_position if is_instance_valid(player) else global_position - Vector3.BACK)
+    recoil_direction.y = 0.0
+    if recoil_direction.length_squared() > 0.001:
+        hit_knockback = recoil_direction.normalized() * 4.2
     _spawn_impact(global_position + Vector3.UP * 1.5, Color(1.0, 0.9, 0.25), 1.55)
     _spawn_hit_burst()
     if body_material:
