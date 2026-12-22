@@ -12,6 +12,9 @@ signal defeated(enemy: Node3D)
 var health := 70.0
 var attack_timer := 0.0
 var hit_flash := 0.0
+var knockback := Vector3.ZERO
+var defeat_started := false
+var defeat_time := 0.0
 var player: Node3D
 var material: StandardMaterial3D
 
@@ -76,6 +79,14 @@ func _build_enemy_details() -> void:
 func _physics_process(delta: float) -> void:
     attack_timer = maxf(0.0, attack_timer - delta)
     hit_flash = maxf(0.0, hit_flash - delta)
+    if defeat_started:
+        defeat_time += delta
+        scale = Vector3.ONE * maxf(0.02, 1.0 - defeat_time * 3.2)
+        rotation.z += delta * 8.0
+        if defeat_time >= 0.32:
+            defeated.emit(self)
+            queue_free()
+        return
     if material:
         material.albedo_color = Color(1.0,0.8,0.8) if hit_flash > 0.0 else Color(0.38,0.12,0.72)
 
@@ -85,7 +96,11 @@ func _physics_process(delta: float) -> void:
 
     var offset := player.global_position - global_position
     offset.y = 0.0
-    if offset.length() > attack_distance:
+    if knockback.length() > 0.12:
+        velocity.x = knockback.x
+        velocity.z = knockback.z
+        knockback = knockback.move_toward(Vector3.ZERO, 18.0 * delta)
+    elif offset.length() > attack_distance:
         velocity.x = offset.normalized().x * move_speed
         velocity.z = offset.normalized().z * move_speed
         if offset.length() > 0.1:
@@ -104,9 +119,16 @@ func _physics_process(delta: float) -> void:
     move_and_slide()
 
 func take_damage(amount: float, power_name: String) -> void:
+    if defeat_started:
+        return
     health -= amount
-    hit_flash = 0.16
+    hit_flash = 0.22
+    var away := global_position - player.global_position if is_instance_valid(player) else Vector3.BACK
+    away.y = 0.0
+    if away.length_squared() > 0.001:
+        knockback = away.normalized() * 5.5
     print("Matón: %s — ¡Eso no estaba en el trámite!" % power_name)
     if health <= 0.0:
-        defeated.emit(self)
-        queue_free()
+        defeat_started = true
+        defeat_time = 0.0
+        velocity = Vector3.ZERO
