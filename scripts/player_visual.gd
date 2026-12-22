@@ -10,12 +10,20 @@ func _ready() -> void:
     _build_character()
 
 func _process(delta: float) -> void:
-    wing_phase += delta * (8.0 if Input.is_action_pressed("fly") else 2.2)
+    var flying := Input.is_action_pressed("fly")
+    wing_phase += delta * (11.5 if flying else 1.8)
+    var flap := sin(wing_phase)
+    var flap_amount := 0.78 if flying else 0.07
     if is_instance_valid(wing_left):
-        wing_left.rotation.z = 0.48 + sin(wing_phase) * (0.12 if Input.is_action_pressed("fly") else 0.035)
-        wing_right.rotation.z = -0.48 - sin(wing_phase) * (0.12 if Input.is_action_pressed("fly") else 0.035)
+        # El giro sobre Y simula el batido; el balanceo Z mantiene las alas abiertas.
+        wing_left.rotation.y = lerpf(wing_left.rotation.y, flap * flap_amount, minf(1.0, delta * 13.0))
+        wing_left.rotation.z = lerpf(wing_left.rotation.z, 0.48 + flap * (0.10 if flying else 0.025), minf(1.0, delta * 9.0))
+    if is_instance_valid(wing_right):
+        wing_right.rotation.y = lerpf(wing_right.rotation.y, -flap * flap_amount, minf(1.0, delta * 13.0))
+        wing_right.rotation.z = lerpf(wing_right.rotation.z, -0.48 - flap * (0.10 if flying else 0.025), minf(1.0, delta * 9.0))
     if is_instance_valid(tail):
-        tail.rotation.x = sin(wing_phase * 0.65) * 0.12
+        tail.rotation.x = lerpf(tail.rotation.x, sin(wing_phase * 0.65) * (0.20 if flying else 0.06), minf(1.0, delta * 5.0))
+        tail.rotation.z = lerpf(tail.rotation.z, sin(wing_phase * 0.42) * 0.08, minf(1.0, delta * 4.0))
 
 func _mat(color: Color, metallic := 0.0) -> StandardMaterial3D:
     var m := StandardMaterial3D.new()
