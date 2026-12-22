@@ -33,7 +33,9 @@ func _process(delta: float) -> void:
 
     if is_instance_valid(torso):
         var breath := sin(body_phase * 0.45) * 0.012
-        torso.scale = Vector3(0.66 + breath, 0.86 + breath * 1.5, 0.38 + breath)\n\n    var arm_swing := sin(body_phase) * (0.62 if moving else 0.035)
+        torso.scale = Vector3(0.66 + breath, 0.86 + breath * 1.5, 0.38 + breath)
+
+    var arm_swing := sin(body_phase) * (0.62 if moving else 0.035)
     var leg_swing := sin(body_phase + PI) * (0.68 if moving else 0.025)
     var arm_target := -0.75 if flying else (-0.28 if airborne else arm_swing)
     var leg_target := 0.38 if flying else (0.48 if airborne else leg_swing)
@@ -103,7 +105,9 @@ func _build_character() -> void:
     _box(self, "Mask", Vector3(0,2.18,-0.37), Vector3(0.58,0.16,0.055), green)
     _sphere(self, "Mouth", Vector3(0,1.91,-0.39), Vector3(0.13,0.045,0.035), dark)
 
-    # Anatomía principal definida debajo: se evita duplicar pecho y emblema.\n\n    # Anatomía de superhéroe de cómic: pecho ancho, deltoides y brazos potentes.
+    # Anatomía principal definida debajo: se evita duplicar pecho y emblema.
+
+    # Anatomía de superhéroe de cómic: pecho ancho, deltoides y brazos potentes.
     _sphere(self, "PectoralLeft", Vector3(-0.19, 1.38, -0.285), Vector3(0.34, 0.25, 0.19), Color(1.0, 0.30, 0.58))
     _sphere(self, "PectoralRight", Vector3(0.19, 1.38, -0.285), Vector3(0.34, 0.25, 0.19), Color(1.0, 0.30, 0.58))
     _sphere(self, "DeltoidLeft", Vector3(-0.49, 1.48, 0.0), Vector3(0.31, 0.31, 0.30), Color(1.0, 0.40, 0.65))
