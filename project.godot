@@ -1,0 +1,64 @@
+; Engine configuration file.
+; SUPER PISPÓS - Android third-person action prototype
+
+config_version=5
+
+[application]
+
+config/name="SUPER PISPÓS"
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.3", "GL Compatibility")
+config/description="Aventura de acción 3D cel-shaded de SUPER PISPÓS."
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/stretch/mode="canvas_items"
+
+[input]
+
+move_left={
+"deadzone": 0.2,
+"events": [Object(InputEventKey, "physical_keycode": 65), Object(InputEventKey, "physical_keycode": 4194311)]
+}
+move_right={
+"deadzone": 0.2,
+"events": [Object(InputEventKey, "physical_keycode": 68), Object(InputEventKey, "physical_keycode": 4194313)]
+}
+move_forward={
+"deadzone": 0.2,
+"events": [Object(InputEventKey, "physical_keycode": 87), Object(InputEventKey, "physical_keycode": 4194320)]
+}
+move_back={
+"deadzone": 0.2,
+"events": [Object(InputEventKey, "physical_keycode": 83), Object(InputEventKey, "physical_keycode": 4194322)]
+}
+jump={
+"deadzone": 0.2,
+"events": [Object(InputEventKey, "physical_keycode": 32)]
+}
+fly={
+"deadzone": 0.2,
+"events": [Object(InputEventKey, "physical_keycode": 4194325)]
+}
+pispos={
+"deadzone": 0.2,
+"events": [Object(InputEventKey, "physical_keycode": 74)]
+}
+hands={
+"deadzone": 0.2,
+"events": [Object(InputEventKey, "physical_keycode": 75)]
+}
+tail={
+"deadzone": 0.2,
+"events": [Object(InputEventKey, "physical_keycode": 76)]
+}
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.055, 0.075, 0.16, 1)
