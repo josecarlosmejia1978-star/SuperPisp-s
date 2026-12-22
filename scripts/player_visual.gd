@@ -8,6 +8,7 @@ var arm_left: Node3D
 var arm_right: Node3D
 var leg_left: Node3D
 var leg_right: Node3D
+var torso: MeshInstance3D
 var wing_phase := 0.0
 var body_phase := 0.0
 
@@ -30,7 +31,9 @@ func _process(delta: float) -> void:
         wing_right.rotation.y = lerpf(wing_right.rotation.y, -flap * flap_amount, minf(1.0, delta * 13.0))
         wing_right.rotation.z = lerpf(wing_right.rotation.z, -0.28 - flap * (0.06 if flying else 0.015), minf(1.0, delta * 9.0))
 
-    var arm_swing := sin(body_phase) * (0.62 if moving else 0.035)
+    if is_instance_valid(torso):
+        var breath := sin(body_phase * 0.45) * 0.012
+        torso.scale = Vector3(0.66 + breath, 0.86 + breath * 1.5, 0.38 + breath)\n\n    var arm_swing := sin(body_phase) * (0.62 if moving else 0.035)
     var leg_swing := sin(body_phase + PI) * (0.68 if moving else 0.025)
     var arm_target := -0.75 if flying else (-0.28 if airborne else arm_swing)
     var leg_target := 0.38 if flying else (0.48 if airborne else leg_swing)
@@ -88,7 +91,7 @@ func _build_character() -> void:
     var skin := Color(0.94, 0.66, 0.62)
 
     # Torso, belt and head
-    _sphere(self, "Torso", Vector3(0, 1.08, 0), Vector3(0.66, 0.86, 0.38), Color(0.94,0.18,0.48))
+    torso = _sphere(self, "Torso", Vector3(0, 1.08, 0), Vector3(0.66, 0.86, 0.38), Color(0.94,0.18,0.48))
     _box(self, "Belt", Vector3(0, 0.58, 0), Vector3(0.72,0.16,0.42), blue)
     _sphere(self, "Buckle", Vector3(0,0.59,-0.22), Vector3(0.18,0.18,0.08), Color(1,0.85,0.2))
     _sphere(self, "Head", Vector3(0, 2.05, 0), Vector3(0.48,0.55,0.43), skin)
