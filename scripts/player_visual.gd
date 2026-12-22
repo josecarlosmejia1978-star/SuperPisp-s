@@ -11,6 +11,10 @@ var leg_right: Node3D
 var torso: MeshInstance3D
 var wing_phase := 0.0
 var body_phase := 0.0
+var arm_attack_offset := Vector2.ZERO
+var leg_attack_offset := Vector2.ZERO
+var tail_attack_offset := 0.0
+var attack_tween: Tween
 
 func _ready() -> void:
     _build_character()
@@ -43,16 +47,44 @@ func _process(delta: float) -> void:
     var arm_target := -0.92 if flying else (-0.38 if airborne else run_arm)
     var leg_target := 0.22 if flying else (0.42 if airborne else run_leg)
     if is_instance_valid(arm_left):
-        arm_left.rotation.x = lerpf(arm_left.rotation.x, arm_target + (run_arm * 0.16), minf(1.0, delta * 8.5))
+        arm_left.rotation.x = lerpf(arm_left.rotation.x, arm_target + (run_arm * 0.16) + arm_attack_offset.x, minf(1.0, delta * 8.5))
     if is_instance_valid(arm_right):
-        arm_right.rotation.x = lerpf(arm_right.rotation.x, arm_target - (run_arm * 0.16), minf(1.0, delta * 8.5))
+        arm_right.rotation.x = lerpf(arm_right.rotation.x, arm_target - (run_arm * 0.16) + arm_attack_offset.y, minf(1.0, delta * 8.5))
     if is_instance_valid(leg_left):
-        leg_left.rotation.x = lerpf(leg_left.rotation.x, leg_target + run_leg * (0.30 if not airborne else 0.10), minf(1.0, delta * 8.0))
+        leg_left.rotation.x = lerpf(leg_left.rotation.x, leg_target + run_leg * (0.30 if not airborne else 0.10) + leg_attack_offset.x, minf(1.0, delta * 8.0))
     if is_instance_valid(leg_right):
-        leg_right.rotation.x = lerpf(leg_right.rotation.x, leg_target - run_leg * (0.30 if not airborne else 0.10), minf(1.0, delta * 8.0))
+        leg_right.rotation.x = lerpf(leg_right.rotation.x, leg_target - run_leg * (0.30 if not airborne else 0.10) + leg_attack_offset.y, minf(1.0, delta * 8.0))
     if is_instance_valid(tail):
-        tail.rotation.x = lerpf(tail.rotation.x, sin(wing_phase * 0.65) * (0.20 if flying else 0.06), minf(1.0, delta * 5.0))
+        tail.rotation.x = lerpf(tail.rotation.x, sin(wing_phase * 0.65) * (0.20 if flying else 0.06) + tail_attack_offset, minf(1.0, delta * 5.0))
         tail.rotation.z = lerpf(tail.rotation.z, sin(wing_phase * 0.42) * 0.08, minf(1.0, delta * 4.0))
+
+
+func play_attack(power_name: String) -> void:
+    if attack_tween and attack_tween.is_running():
+        attack_tween.kill()
+    arm_attack_offset = Vector2.ZERO
+    leg_attack_offset = Vector2.ZERO
+    tail_attack_offset = 0.0
+    attack_tween = create_tween()
+    attack_tween.set_trans(Tween.TRANS_BACK)
+    attack_tween.set_ease(Tween.EASE_OUT)
+    if power_name == "Manos que cortan":
+        # Golpe cruzado: un puño sale hacia delante y el otro acompaña.
+        attack_tween.tween_property(self, "arm_attack_offset", Vector2(-1.55, -0.48), 0.10)
+        attack_tween.parallel().tween_property(self, "leg_attack_offset", Vector2(0.18, -0.12), 0.10)
+    elif power_name == "Cola que desmaya":
+        # Latigazo de cola: brazos abiertos y cadera girando.
+        attack_tween.tween_property(self, "arm_attack_offset", Vector2(-0.72, -0.72), 0.10)
+        attack_tween.parallel().tween_property(self, "tail_attack_offset", 1.25, 0.10)
+        attack_tween.parallel().tween_property(self, "leg_attack_offset", Vector2(0.12, -0.12), 0.10)
+    else:
+        # Descarga de Pispós: postura amplia para liberar el anillo de energía.
+        attack_tween.tween_property(self, "arm_attack_offset", Vector2(-0.95, -0.95), 0.12)
+        attack_tween.parallel().tween_property(self, "leg_attack_offset", Vector2(0.10, -0.10), 0.12)
+    attack_tween.tween_interval(0.06)
+    attack_tween.tween_property(self, "arm_attack_offset", Vector2.ZERO, 0.18)
+    attack_tween.parallel().tween_property(self, "leg_attack_offset", Vector2.ZERO, 0.18)
+    attack_tween.parallel().tween_property(self, "tail_attack_offset", 0.0, 0.18)
 
 func _mat(color: Color, metallic := 0.0) -> StandardMaterial3D:
     var m := StandardMaterial3D.new()
