@@ -119,6 +119,25 @@ func _build_body() -> void:
         fist.material_override = _mat(Color(0.88, 0.62, 0.48))
         visual.add_child(fist)
 
+    # Piernas y zapatos: completan la silueta del jefe y evitan el aspecto de bloque flotante.
+    for side in [-1.0, 1.0]:
+        var leg := MeshInstance3D.new()
+        var leg_mesh := CapsuleMesh.new()
+        leg_mesh.radius = 0.22
+        leg_mesh.height = 0.78
+        leg.mesh = leg_mesh
+        leg.position = Vector3(side * 0.30, -0.92, 0.0)
+        leg.material_override = _mat(Color(0.16, 0.12, 0.24))
+        visual.add_child(leg)
+
+        var shoe := MeshInstance3D.new()
+        var shoe_mesh := BoxMesh.new()
+        shoe_mesh.size = Vector3(0.42, 0.22, 0.58)
+        shoe.mesh = shoe_mesh
+        shoe.position = Vector3(side * 0.30, -1.28, -0.12)
+        shoe.material_override = _mat(Color(0.92, 0.52, 0.12))
+        visual.add_child(shoe)
+
 func _mat(color: Color) -> StandardMaterial3D:
     var m := StandardMaterial3D.new()
     m.albedo_color = color
