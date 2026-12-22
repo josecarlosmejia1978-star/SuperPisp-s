@@ -2,6 +2,7 @@ extends Node3D
 
 const PLAYER_SCENE := preload("res://scenes/player.tscn")
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
+const BOSS_SCENE := preload("res://scenes/captain_excusa.tscn")
 const HUD_SCRIPT := preload("res://scripts/mobile_hud.gd")
 
 func _ready() -> void:
@@ -14,10 +15,14 @@ func _ready() -> void:
         var enemy := ENEMY_SCENE.instantiate()
         enemy.position = spawn
         add_child(enemy)
+    var boss := BOSS_SCENE.instantiate()
+    boss.position = Vector3(0, 0.1, -12)
+    add_child(boss)
     var hud := CanvasLayer.new()
     hud.set_script(HUD_SCRIPT)
     add_child(hud)
     _add_mission_label(hud)
+    _add_boss_bar(hud, boss)
 
 func _flat_material(color: Color) -> StandardMaterial3D:
     var material := StandardMaterial3D.new()
@@ -88,3 +93,34 @@ func _add_mission_label(hud: CanvasLayer) -> void:
     label.add_theme_font_size_override("font_size", 22)
     label.add_theme_color_override("font_color", Color(1.0, 0.88, 0.2))
     hud.add_child(label)
+
+func _add_boss_bar(hud: CanvasLayer, boss: Node) -> void:
+    var title := Label.new()
+    title.text = "CAPITÁN EXCUSA"
+    title.position = Vector2(22, 52)
+    title.add_theme_font_size_override("font_size", 20)
+    title.add_theme_color_override("font_color", Color(1.0, 0.42, 0.28))
+    hud.add_child(title)
+    var bar := ProgressBar.new()
+    bar.position = Vector2(22, 80)
+    bar.size = Vector2(360, 22)
+    bar.min_value = 0.0
+    bar.max_value = boss.max_health
+    bar.value = boss.health
+    bar.show_percentage = false
+    hud.add_child(bar)
+    var pattern := Label.new()
+    pattern.position = Vector2(22, 106)
+    pattern.add_theme_font_size_override("font_size", 16)
+    pattern.add_theme_color_override("font_color", Color(1.0, 0.9, 0.65))
+    hud.add_child(pattern)
+    boss.stats_changed.connect(func(current: float, maximum: float, line: String) -> void:
+        bar.max_value = maximum
+        bar.value = current
+        pattern.text = line
+    )
+    boss.defeated.connect(func() -> void:
+        title.text = "¡CAPITÁN EXCUSA DERROTADO!"
+        pattern.text = "¡Se quedó sin argumentos!"
+        bar.value = 0.0
+    )
