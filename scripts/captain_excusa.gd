@@ -16,6 +16,7 @@ var attack_direction := Vector3.FORWARD
 var body_material: StandardMaterial3D
 var visual: Node3D
 var defeated_state := false
+var attack_tween: Tween
 const PATTERNS := ["¡PAPELEO! Puñetazo directo", "¡REORGANIZACIÓN! Onda expansiva", "¡RECORTE! Carga sin frenos"]
 
 func _ready() -> void:
@@ -85,7 +86,7 @@ func _physics_process(delta: float) -> void:
     var offset := player.global_position - global_position
     offset.y = 0.0
     var distance := offset.length()
-    if distance > 0.1:
+    if distance > 0.1 and not attacking:
         look_at(Vector3(player.global_position.x, global_position.y, player.global_position.z), Vector3.UP)
     if attacking:
         tell_clock -= delta
@@ -116,8 +117,18 @@ func _begin_pattern(distance: float) -> void:
     attack_direction.y = 0.0
     tell_clock = 0.85 if pattern_index == 1 else 0.6
     stats_changed.emit(health, max_health, PATTERNS[pattern_index])
-    if pattern_index == 2 and distance > 0.1:
-        attack_direction = (player.global_position - global_position).normalized()
+    if is_instance_valid(attack_tween):
+        attack_tween.kill()
+    attack_tween = create_tween()
+    if pattern_index == 0:
+        attack_tween.tween_property(visual, "rotation:x", deg_to_rad(-24.0), 0.22)
+        attack_tween.tween_property(visual, "rotation:x", 0.0, 0.18)
+    elif pattern_index == 1:
+        attack_tween.tween_property(visual, "scale", Vector3(1.18, 0.82, 1.18), 0.3)
+        attack_tween.tween_property(visual, "scale", Vector3.ONE, 0.25)
+    else:
+        attack_tween.tween_property(visual, "position:z", 0.45, 0.2)
+        attack_tween.tween_property(visual, "position:z", 0.0, 0.2)
 
 func _execute_pattern() -> void:
     attacking = false
@@ -128,32 +139,89 @@ func _execute_pattern() -> void:
     var distance := offset.length()
     match pattern_index:
         0:
+            _spawn_impact(global_position + attack_direction * 1.8, Color(1.0, 0.35, 0.12), 2.0)
             if distance <= 3.4 and player.has_method("receive_damage"):
                 player.receive_damage(18.0)
         1:
+            _spawn_shockwave()
             if distance <= 5.2 and player.has_method("receive_damage"):
                 player.receive_damage(14.0)
         2:
             velocity.x = attack_direction.x * 12.0
             velocity.z = attack_direction.z * 12.0
+            _spawn_impact(global_position, Color(1.0, 0.75, 0.12), 2.8)
             if distance <= 4.4 and player.has_method("receive_damage"):
                 player.receive_damage(22.0)
     attack_clock = 2.0
     stats_changed.emit(health, max_health, "¡Ahora te toca, mariposón!")
 
+func _spawn_impact(at_position: Vector3, tint: Color, radius: float) -> void:
+    var flash := MeshInstance3D.new()
+    var sphere := SphereMesh.new()
+    sphere.radius = 0.5
+    sphere.height = 1.0
+    flash.mesh = sphere
+    var mat := _mat(tint)
+    flash.material_override = mat
+    get_tree().current_scene.add_child(flash)
+    flash.global_position = at_position + Vector3.UP * 0.7
+    flash.scale = Vector3.ONE * 0.15
+    var tw := create_tween()
+    tw.tween_property(flash, "scale", Vector3.ONE * radius, 0.22)
+    tw.parallel().tween_property(mat, "albedo_color:a", 0.0, 0.22)
+    tw.tween_callback(flash.queue_free)
+
+func _spawn_shockwave() -> void:
+    var ring := MeshInstance3D.new()
+    var torus := TorusMesh.new()
+    torus.inner_radius = 0.72
+    torus.outer_radius = 1.0
+    ring.mesh = torus
+    ring.material_override = _mat(Color(1.0, 0.48, 0.12))
+    get_tree().current_scene.add_child(ring)
+    ring.global_position = global_position + Vector3.UP * 0.12
+    ring.scale = Vector3(0.3, 0.3, 0.3)
+    var tw := create_tween()
+    tw.tween_property(ring, "scale", Vector3(5.2, 0.5, 5.2), 0.48)
+    tw.parallel().tween_property(ring, "transparency", 1.0, 0.48)
+    tw.tween_callback(ring.queue_free)
+
 func take_damage(amount: float, power_name: String) -> void:
     if defeated_state:
         return
     health = maxf(0.0, health - amount)
+    _spawn_impact(global_position + Vector3.UP * 1.5, Color(1.0, 0.9, 0.25), 1.25)
     if body_material:
         body_material.albedo_color = Color(1.0, 0.35, 0.25)
+    if is_instance_valid(attack_tween):
+        attack_tween.kill()
+    attack_tween = create_tween()
+    attack_tween.tween_property(visual, "position:x", 0.18, 0.045)
+    attack_tween.tween_property(visual, "position:x", -0.18, 0.045)
+    attack_tween.tween_property(visual, "position:x", 0.0, 0.045)
     stats_changed.emit(health, max_health, "¡Eso va contra el reglamento!")
     if health <= 0.0:
-        defeated_state = true
-        defeated.emit()
-        print("CAPITÁN EXCUSA: ¡Presentaré un recurso!")
-        queue_free()
+        _play_defeat_sequence()
     else:
-        await get_tree().create_timer(0.12).timeout
-        if is_instance_valid(body_material):
+        await get_tree().create_timer(0.16).timeout
+        if is_instance_valid(body_material) and not defeated_state:
             body_material.albedo_color = Color(0.22, 0.10, 0.16)
+
+func _play_defeat_sequence() -> void:
+    defeated_state = true
+    attacking = false
+    var collision := get_node_or_null("CollisionShape3D") as CollisionShape3D
+    if collision:
+        collision.set_deferred("disabled", true)
+    velocity = Vector3.ZERO
+    stats_changed.emit(0.0, max_health, "¡Se quedó sin argumentos!")
+    defeated.emit()
+    print("CAPITÁN EXCUSA: ¡Presentaré un recurso!")
+    _spawn_shockwave()
+    var tw := create_tween()
+    tw.tween_property(visual, "rotation:z", deg_to_rad(82.0), 0.65).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+    tw.parallel().tween_property(visual, "position:y", 0.55, 0.65)
+    tw.tween_interval(0.65)
+    tw.tween_property(visual, "scale", Vector3(0.05, 0.05, 0.05), 0.35)
+    await tw.finished
+    queue_free()
