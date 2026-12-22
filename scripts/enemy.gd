@@ -22,6 +22,56 @@ func _ready() -> void:
     var mesh_node := get_node_or_null("MeshInstance3D") as MeshInstance3D
     if mesh_node:
         material = mesh_node.material_override as StandardMaterial3D
+    _build_enemy_details()
+
+func _build_enemy_details() -> void:
+    # Rasgos simples de cómic para que los matones no sean cápsulas sin identidad.
+    var skin := StandardMaterial3D.new()
+    skin.albedo_color = Color(0.78, 0.48, 0.35)
+    skin.roughness = 0.9
+    var dark := StandardMaterial3D.new()
+    dark.albedo_color = Color(0.07, 0.06, 0.12)
+    var accent := StandardMaterial3D.new()
+    accent.albedo_color = Color(0.95, 0.48, 0.12)
+    accent.roughness = 0.85
+
+    var head := MeshInstance3D.new()
+    head.name = "MatonHead"
+    var head_mesh := SphereMesh.new()
+    head_mesh.radius = 0.34
+    head_mesh.height = 0.68
+    head.mesh = head_mesh
+    head.position = Vector3(0, 1.78, 0)
+    head.material_override = skin
+    add_child(head)
+
+    for side in [-1.0, 1.0]:
+        var eye := MeshInstance3D.new()
+        var eye_mesh := SphereMesh.new()
+        eye_mesh.radius = 0.045
+        eye_mesh.height = 0.09
+        eye.mesh = eye_mesh
+        eye.scale = Vector3(1.0, 1.0, 0.45)
+        eye.position = Vector3(side * 0.12, 1.82, -0.295)
+        eye.material_override = dark
+        add_child(eye)
+
+    var vest := MeshInstance3D.new()
+    vest.name = "OrangeVest"
+    var vest_mesh := BoxMesh.new()
+    vest_mesh.size = Vector3(0.58, 0.38, 0.12)
+    vest.mesh = vest_mesh
+    vest.position = Vector3(0, 1.02, -0.39)
+    vest.material_override = accent
+    add_child(vest)
+
+    var belt := MeshInstance3D.new()
+    var belt_mesh := BoxMesh.new()
+    belt_mesh.size = Vector3(0.48, 0.09, 0.14)
+    belt.mesh = belt_mesh
+    belt.position = Vector3(0, 0.72, -0.38)
+    belt.material_override = dark
+    add_child(belt)
 
 func _physics_process(delta: float) -> void:
     attack_timer = maxf(0.0, attack_timer - delta)
