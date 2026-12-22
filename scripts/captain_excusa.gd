@@ -121,6 +121,10 @@ func _begin_pattern(distance: float) -> void:
     if is_instance_valid(attack_tween):
         attack_tween.kill()
     attack_tween = create_tween()
+    if body_material:
+        var warning_color := Color(1.0, 0.28, 0.12) if pattern_index != 1 else Color(1.0, 0.72, 0.12)
+        body_material.albedo_color = warning_color
+        attack_tween.tween_property(body_material, "albedo_color", Color(0.22, 0.10, 0.16), tell_clock)
     if pattern_index == 0:
         attack_tween.tween_property(visual, "rotation:x", deg_to_rad(-24.0), 0.22)
         attack_tween.tween_property(visual, "rotation:x", 0.0, 0.18)
