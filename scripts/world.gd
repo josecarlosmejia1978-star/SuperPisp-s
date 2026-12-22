@@ -162,7 +162,7 @@ func _build_rooftop() -> void:
     var slab := BoxMesh.new()
     slab.size = Vector3(32, 0.5, 32)
     floor_mesh.mesh = slab
-    floor_mesh.material_override = _flat_material(Color(0.28, 0.32, 0.43))
+    floor_mesh.material_override = _flat_material(Color(0.20, 0.24, 0.34))
     floor_mesh.position.y = -0.25
     floor_body.add_child(floor_mesh)
     var floor_collision := CollisionShape3D.new()
@@ -172,16 +172,77 @@ func _build_rooftop() -> void:
     floor_collision.position.y = -0.25
     floor_body.add_child(floor_collision)
 
-    for i in range(9):
-        var building := MeshInstance3D.new()
-        var block := BoxMesh.new()
-        block.size = Vector3(2.0 + float(i % 3), 5.0 + float(i % 4) * 1.6, 2.0)
-        building.mesh = block
-        building.material_override = _flat_material([Color(0.12,0.18,0.34), Color(0.2,0.24,0.42), Color(0.3,0.2,0.38)][i % 3])
-        building.position = Vector3(-14.0 + float(i) * 3.5, block.size.y * 0.5 - 0.1, -14.0)
-        add_child(building)
+    # Perímetro de seguridad y silueta arquitectónica de la azotea.
+    _add_roof_barrier(Vector3(0, 0.65, -15.65), Vector3(31.5, 1.3, 0.45))
+    _add_roof_barrier(Vector3(0, 0.65, 15.65), Vector3(31.5, 1.3, 0.45))
+    _add_roof_barrier(Vector3(-15.65, 0.65, 0), Vector3(0.45, 1.3, 31.5))
+    _add_roof_barrier(Vector3(15.65, 0.65, 0), Vector3(0.45, 1.3, 31.5))
 
+    # Juntas gráficas del pavimento, sin geometría pesada.
+    for i in range(-7, 8):
+        _add_box_detail("JuntaPisoX", Vector3(float(i) * 2.0, 0.008, 0), Vector3(0.025, 0.012, 30.5), Color(0.34, 0.39, 0.49))
+        _add_box_detail("JuntaPisoZ", Vector3(0, 0.009, float(i) * 2.0), Vector3(30.5, 0.012, 0.025), Color(0.34, 0.39, 0.49))
+
+    # Skyline de Montevideo estilizada, fuera de la zona jugable.
+    for i in range(17):
+        var width := 2.0 + float((i * 3) % 4) * 0.65
+        var depth := 2.2 + float((i * 5) % 3) * 0.6
+        var height := 5.0 + float((i * 7) % 6) * 1.8
+        var x := -29.0 + float(i) * 3.6
+        var z := -24.0 if i % 2 == 0 else 24.0
+        _add_box_detail("EdificioFondo", Vector3(x, height * 0.5 - 0.1, z), Vector3(width, height, depth), [Color(0.10,0.14,0.27), Color(0.16,0.18,0.34), Color(0.24,0.16,0.31)][i % 3])
+        for floor_index in range(1, 4):
+            var window_y := height * (float(floor_index) / 4.0)
+            _add_box_detail("VentanaFondo", Vector3(x, window_y, z - depth * 0.51), Vector3(width * 0.58, 0.12, 0.035), Color(0.95, 0.57, 0.25))
+
+    # Equipamiento de azotea: ventiladores, conductos y cajas técnicas.
+    _add_roof_equipment(Vector3(-10, 0, -8), Color(0.24, 0.34, 0.46))
+    _add_roof_equipment(Vector3(10, 0, -9), Color(0.30, 0.31, 0.42))
+    _add_roof_equipment(Vector3(-11, 0, 8), Color(0.27, 0.32, 0.40))
+    _add_roof_equipment(Vector3(11, 0, 8), Color(0.25, 0.30, 0.43))
     _add_roof_crates()
+
+func _add_box_detail(label: String, at: Vector3, dimensions: Vector3, tint: Color) -> MeshInstance3D:
+    var node := MeshInstance3D.new()
+    node.name = label
+    var mesh := BoxMesh.new()
+    mesh.size = dimensions
+    node.mesh = mesh
+    node.material_override = _flat_material(tint)
+    node.position = at
+    add_child(node)
+    return node
+
+func _add_roof_barrier(at: Vector3, dimensions: Vector3) -> void:
+    var wall := StaticBody3D.new()
+    wall.position = at
+    add_child(wall)
+    var mesh := BoxMesh.new()
+    mesh.size = dimensions
+    var visual := MeshInstance3D.new()
+    visual.mesh = mesh
+    visual.material_override = _flat_material(Color(0.38, 0.42, 0.52))
+    wall.add_child(visual)
+    var collision := CollisionShape3D.new()
+    var shape := BoxShape3D.new()
+    shape.size = dimensions
+    collision.shape = shape
+    wall.add_child(collision)
+    var cap := MeshInstance3D.new()
+    var cap_mesh := BoxMesh.new()
+    cap_mesh.size = Vector3(dimensions.x + 0.08, 0.10, dimensions.z + 0.08)
+    cap.mesh = cap_mesh
+    cap.position.y = dimensions.y * 0.5
+    cap.material_override = _flat_material(Color(0.72, 0.76, 0.82))
+    wall.add_child(cap)
+
+func _add_roof_equipment(at: Vector3, tint: Color) -> void:
+    _add_box_detail("BaseEquipo", at + Vector3(0, 0.55, 0), Vector3(2.6, 1.1, 1.8), tint)
+    _add_box_detail("TapaEquipo", at + Vector3(0, 1.14, 0), Vector3(2.35, 0.12, 1.55), Color(0.48, 0.55, 0.65))
+    _add_box_detail("PanelEquipo", at + Vector3(0, 0.82, -0.93), Vector3(1.0, 0.38, 0.045), Color(0.10, 0.75, 0.72))
+    _add_box_detail("Conducto", at + Vector3(1.45, 0.28, 0), Vector3(0.55, 0.55, 0.55), Color(0.48, 0.51, 0.58))
+    for i in range(3):
+        _add_box_detail("Rejilla", at + Vector3(-0.7 + float(i) * 0.7, 0.9, 0.94), Vector3(0.42, 0.045, 0.04), Color(0.10, 0.14, 0.20))
 
 func _add_roof_crates() -> void:
     for point in [Vector3(-8,0.7,-2), Vector3(8,0.7,1), Vector3(9,0.7,-8)]:
