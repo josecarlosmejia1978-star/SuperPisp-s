@@ -182,10 +182,10 @@ func _make_wing(side: float, lower_color: Color, tip_color: Color, upper_color: 
     add_child(wing)
 
     # Silueta oscura de borde: separa visualmente los cuatro lóbulos.
-    _sphere(wing, "UpperInnerEdge", Vector3(side * 0.40, 0.48, 0.015), Vector3(0.59, 0.82, 0.075), Color(0.12, 0.10, 0.25))
-    _sphere(wing, "UpperOuterEdge", Vector3(side * 1.02, 0.57, 0.015), Vector3(0.53, 0.70, 0.07), Color(0.12, 0.10, 0.25))
-    _sphere(wing, "LowerInnerEdge", Vector3(side * 0.40, -0.40, 0.02), Vector3(0.53, 0.66, 0.075), Color(0.12, 0.10, 0.25))
-    _sphere(wing, "LowerOuterEdge", Vector3(side * 0.96, -0.44, 0.02), Vector3(0.47, 0.59, 0.07), Color(0.12, 0.10, 0.25))
+    _sphere(wing, "UpperInnerEdge", Vector3(side * 0.40, 0.48, -0.07), Vector3(0.59, 0.82, 0.075), Color(0.12, 0.10, 0.25))
+    _sphere(wing, "UpperOuterEdge", Vector3(side * 1.02, 0.57, -0.07), Vector3(0.53, 0.70, 0.07), Color(0.12, 0.10, 0.25))
+    _sphere(wing, "LowerInnerEdge", Vector3(side * 0.40, -0.40, -0.07), Vector3(0.53, 0.66, 0.075), Color(0.12, 0.10, 0.25))
+    _sphere(wing, "LowerOuterEdge", Vector3(side * 0.96, -0.44, -0.07), Vector3(0.47, 0.59, 0.07), Color(0.12, 0.10, 0.25))
 
     # Cuatro paneles de color, ligeramente separados para que se lea la forma de mariposa.
     var upper_inner := _sphere(wing, "UpperInner", Vector3(side * 0.40, 0.48, 0.12), Vector3(0.53, 0.75, 0.055), upper_color)
