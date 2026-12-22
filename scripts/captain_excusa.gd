@@ -29,13 +29,14 @@ func _ready() -> void:
 func _build_body() -> void:
     var collision := CollisionShape3D.new()
     var shape := CapsuleShape3D.new()
-    shape.radius = 0.85
-    shape.height = 2.8
+    shape.radius = 0.74
+    shape.height = 2.55
     collision.shape = shape
-    collision.position.y = 1.4
+    collision.position.y = 1.28
     add_child(collision)
     visual = Node3D.new()
-    visual.position.y = 1.4
+    visual.position.y = 1.28
+    visual.scale = Vector3(0.84, 0.84, 0.84)
     add_child(visual)
     var torso := MeshInstance3D.new()
     var mesh := CapsuleMesh.new()
