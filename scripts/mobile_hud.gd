@@ -4,7 +4,9 @@ var player: SuperPisposPlayer
 var health_bar: ProgressBar
 var energy_bar: ProgressBar
 var speech_label: Label
-var mission_label: Label
+var boss_bar: ProgressBar
+var boss_title: Label
+var boss_pattern: Label
 
 func _ready() -> void:
     var root := Control.new()
@@ -12,6 +14,7 @@ func _ready() -> void:
     root.mouse_filter = Control.MOUSE_FILTER_PASS
     add_child(root)
     _build_status(root)
+    _build_boss_status(root)
     _build_speech(root)
     if OS.has_feature("mobile"):
         _build_touch_controls(root)
@@ -21,6 +24,14 @@ func _ready() -> void:
     if is_instance_valid(player):
         player.power_activated.connect(_on_power_activated)
 
+func configure_boss(boss: Node) -> void:
+    if not is_instance_valid(boss):
+        return
+    boss_bar.max_value = boss.max_health
+    boss_bar.value = boss.health
+    boss.stats_changed.connect(_on_boss_stats_changed)
+    boss.defeated.connect(_on_boss_defeated)
+
 func _process(_delta: float) -> void:
     if is_instance_valid(player):
         health_bar.value = player.health
@@ -28,63 +39,110 @@ func _process(_delta: float) -> void:
 
 func _build_status(root: Control) -> void:
     var panel := PanelContainer.new()
-    panel.position = Vector2(18, 16)
-    panel.custom_minimum_size = Vector2(270, 92)
+    panel.position = Vector2(16, 14)
+    panel.custom_minimum_size = Vector2(300, 0)
+    panel.size = Vector2(300, 142)
     root.add_child(panel)
     var column := VBoxContainer.new()
+    column.add_theme_constant_override("separation", 5)
     panel.add_child(column)
 
     var title := Label.new()
     title.text = "SUPER PISPÓS  •  MISIÓN 01"
-    title.add_theme_font_size_override("font_size", 16)
+    title.add_theme_font_size_override("font_size", 17)
     title.add_theme_color_override("font_color", Color(1.0,0.78,0.22))
     column.add_child(title)
+
+    var objective := Label.new()
+    objective.text = "Limpia la azotea de matones"
+    objective.add_theme_font_size_override("font_size", 14)
+    objective.add_theme_color_override("font_color", Color(0.94,0.95,1.0))
+    column.add_child(objective)
 
     health_bar = ProgressBar.new()
     health_bar.max_value = 100
     health_bar.value = 100
     health_bar.show_percentage = false
-    health_bar.custom_minimum_size.y = 15
-    column.add_child(_labelled_bar(column, "VIDA", health_bar))
+    health_bar.custom_minimum_size.y = 13
+    column.add_child(_labelled_bar("VIDA", health_bar))
 
     energy_bar = ProgressBar.new()
     energy_bar.max_value = 100
     energy_bar.value = 100
     energy_bar.show_percentage = false
-    energy_bar.custom_minimum_size.y = 15
-    column.add_child(_labelled_bar(column, "ENERGÍA", energy_bar))
+    energy_bar.custom_minimum_size.y = 13
+    column.add_child(_labelled_bar("ENERGÍA", energy_bar))
 
-    mission_label = Label.new()
-    mission_label.text = "Derrota a los matones del Capitán Excusa"
-    mission_label.position = Vector2(18, 116)
-    mission_label.add_theme_font_size_override("font_size", 15)
-    mission_label.add_theme_color_override("font_color", Color.WHITE)
-    root.add_child(mission_label)
-
-func _labelled_bar(parent: VBoxContainer, caption: String, bar: ProgressBar) -> Control:
+func _labelled_bar(caption: String, bar: ProgressBar) -> Control:
     var row := HBoxContainer.new()
     var label := Label.new()
     label.text = caption
-    label.custom_minimum_size.x = 68
+    label.custom_minimum_size.x = 62
     label.add_theme_font_size_override("font_size", 11)
     row.add_child(label)
     bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     row.add_child(bar)
     return row
 
+func _build_boss_status(root: Control) -> void:
+    var panel := PanelContainer.new()
+    panel.anchor_left = 0.5
+    panel.anchor_right = 0.5
+    panel.position = Vector2(-190, 14)
+    panel.size = Vector2(380, 92)
+    root.add_child(panel)
+    var column := VBoxContainer.new()
+    column.add_theme_constant_override("separation", 3)
+    panel.add_child(column)
+
+    boss_title = Label.new()
+    boss_title.text = "CAPITÁN EXCUSA"
+    boss_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    boss_title.add_theme_font_size_override("font_size", 17)
+    boss_title.add_theme_color_override("font_color", Color(1.0,0.42,0.28))
+    column.add_child(boss_title)
+
+    boss_bar = ProgressBar.new()
+    boss_bar.max_value = 320
+    boss_bar.value = 320
+    boss_bar.custom_minimum_size.y = 17
+    boss_bar.show_percentage = false
+    column.add_child(boss_bar)
+
+    boss_pattern = Label.new()
+    boss_pattern.text = "Preparando sus excusas..."
+    boss_pattern.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    boss_pattern.add_theme_font_size_override("font_size", 12)
+    boss_pattern.add_theme_color_override("font_color", Color(1.0,0.9,0.65))
+    column.add_child(boss_pattern)
+
+func _on_boss_stats_changed(current: float, maximum: float, line: String) -> void:
+    boss_bar.max_value = maximum
+    boss_bar.value = current
+    boss_pattern.text = line
+
+func _on_boss_defeated() -> void:
+    boss_title.text = "¡CAPITÁN EXCUSA DERROTADO!"
+    boss_pattern.text = "¡Se quedó sin argumentos!"
+    boss_bar.value = 0.0
+
 func _build_speech(root: Control) -> void:
+    var panel := PanelContainer.new()
+    panel.anchor_left = 0.5
+    panel.anchor_right = 0.5
+    panel.anchor_top = 1.0
+    panel.anchor_bottom = 1.0
+    panel.position = Vector2(-210, -112)
+    panel.size = Vector2(420, 42)
+    root.add_child(panel)
     speech_label = Label.new()
     speech_label.text = "¡A ver quién necesita una excusa ahora!"
-    speech_label.anchor_left = 0.5
-    speech_label.anchor_right = 0.5
-    speech_label.anchor_top = 0.0
-    speech_label.anchor_bottom = 0.0
-    speech_label.position = Vector2(-210, 20)
-    speech_label.size = Vector2(420, 42)
     speech_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    speech_label.add_theme_font_size_override("font_size", 18)
+    speech_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+    speech_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    speech_label.add_theme_font_size_override("font_size", 15)
     speech_label.add_theme_color_override("font_color", Color(1.0,0.9,0.3))
-    root.add_child(speech_label)
+    panel.add_child(speech_label)
 
 func _on_power_activated(power_name: String, quip: String) -> void:
     speech_label.text = power_name + "  •  " + quip
