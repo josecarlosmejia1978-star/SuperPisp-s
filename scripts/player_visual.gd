@@ -151,34 +151,18 @@ func _make_wing(side: float, lower_color: Color, tip_color: Color, upper_color: 
     wing.position = Vector3(side * 0.38, 1.48, 0.20)
     add_child(wing)
 
-    # Dos lóbulos principales con forma ovalada alargada, como alas de mariposa.
-    var upper := _sphere(wing, "UpperWing", Vector3(side * 0.58, 0.48, 0.0), Vector3(0.68, 0.88, 0.075), upper_color)
-    upper.rotation.z = -side * 0.42
-    var lower := _sphere(wing, "LowerWing", Vector3(side * 0.56, -0.43, 0.015), Vector3(0.58, 0.76, 0.075), lower_color)
-    lower.rotation.z = side * 0.34
+    # Cuatro lóbulos grandes, delgados y separados para una silueta real de mariposa.
+    var upper_inner := _sphere(wing, "UpperInner", Vector3(side * 0.38, 0.48, 0.0), Vector3(0.54, 0.78, 0.055), upper_color)
+    upper_inner.rotation.z = -side * 0.30
+    var upper_outer := _sphere(wing, "UpperOuter", Vector3(side * 0.92, 0.58, 0.005), Vector3(0.48, 0.66, 0.05), tip_color)
+    upper_outer.rotation.z = -side * 0.52
+    var lower_inner := _sphere(wing, "LowerInner", Vector3(side * 0.38, -0.38, 0.01), Vector3(0.48, 0.62, 0.055), lower_color)
+    lower_inner.rotation.z = side * 0.28
+    var lower_outer := _sphere(wing, "LowerOuter", Vector3(side * 0.86, -0.42, 0.015), Vector3(0.42, 0.55, 0.05), upper_color)
+    lower_outer.rotation.z = side * 0.48
 
-    # Punta exterior y mancha decorativa de alto contraste.
-    var tip := _sphere(wing, "WingTip", Vector3(side * 1.03, 0.82, -0.012), Vector3(0.36, 0.48, 0.08), tip_color)
-    tip.rotation.z = -side * 0.48
-    _sphere(wing, "WingEyeSpot", Vector3(side * 0.73, 0.55, -0.075), Vector3(0.16, 0.20, 0.035), Color(1.0, 0.91, 0.58))
-    _sphere(wing, "WingLowerSpot", Vector3(side * 0.72, -0.48, -0.072), Vector3(0.14, 0.18, 0.035), Color(0.98, 0.88, 0.52))
-
-    # Manchas interiores de alto contraste: detalles planos y sin varillas flotantes.
-    _sphere(wing, "WingInnerAccent", Vector3(side * 0.48, 0.05, -0.082), Vector3(0.11, 0.32, 0.025), Color(0.20, 0.13, 0.38))
-    _sphere(wing, "WingLowerAccent", Vector3(side * 0.48, -0.55, -0.082), Vector3(0.09, 0.20, 0.025), Color(0.20, 0.13, 0.38))
-
+    # Ojos decorativos pequeños en la cara visible, sin varillas ni líneas flotantes.
+    _sphere(wing, "UpperEye", Vector3(side * 0.76, 0.62, -0.058), Vector3(0.14, 0.18, 0.018), Color(1.0, 0.91, 0.58))
+    _sphere(wing, "LowerEye", Vector3(side * 0.76, -0.43, -0.058), Vector3(0.12, 0.15, 0.018), Color(0.98, 0.88, 0.52))
     return wing
 
-func _wing_vein(parent: Node3D, from: Vector3, to: Vector3, tint: Color, thickness: float) -> void:
-    var delta := to - from
-    var vein := MeshInstance3D.new()
-    var mesh := CylinderMesh.new()
-    mesh.top_radius = thickness * 0.5
-    mesh.bottom_radius = thickness * 0.5
-    mesh.height = delta.length()
-    vein.mesh = mesh
-    vein.material_override = _mat(tint)
-    vein.position = (from + to) * 0.5
-    vein.look_at(to, Vector3.UP)
-    vein.rotate_object_local(Vector3.RIGHT, PI * 0.5)
-    parent.add_child(vein)
