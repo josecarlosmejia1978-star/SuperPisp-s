@@ -75,9 +75,12 @@ func _physics_process(delta: float) -> void:
         visual.rotation.z = sin(animation_clock * 5.5) * 0.035
     elif is_gliding:
         visual.position.y = 0.10 + sin(animation_clock * 7.0) * 0.035
-        visual.rotation.z = lerp(visual.rotation.z, -0.12, delta * 4.0)
+        # Inclinación suave hacia delante para que el vuelo no parezca una caída vertical.
+        visual.rotation.x = lerp_angle(visual.rotation.x, -0.18, delta * 4.0)
+        visual.rotation.z = lerp(visual.rotation.z, -0.08, delta * 4.0)
     else:
         visual.position.y = lerp(visual.position.y, 0.0, delta * 7.0)
+        visual.rotation.x = lerp_angle(visual.rotation.x, 0.0, delta * 7.0)
         visual.rotation.z = lerp(visual.rotation.z, 0.0, delta * 7.0)
 
     if Input.is_action_just_pressed("pispos"):
