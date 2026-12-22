@@ -30,8 +30,7 @@ func _ready() -> void:
     mission_hud = CanvasLayer.new()
     mission_hud.set_script(HUD_SCRIPT)
     add_child(mission_hud)
-    _add_mission_label(mission_hud)
-    _add_boss_bar(mission_hud, boss)
+    mission_hud.configure_boss(boss)
 
 func _on_enemy_defeated(_enemy: Node3D) -> void:
     if mission_finished:
