@@ -76,6 +76,63 @@ func _build_enemy_details() -> void:
     belt.material_override = dark
     add_child(belt)
 
+    # Brazos, manos, piernas y botas para romper la silueta de cápsula.
+    for side in [-1.0, 1.0]:
+        var arm := MeshInstance3D.new()
+        var arm_mesh := CapsuleMesh.new()
+        arm_mesh.radius = 0.14
+        arm_mesh.height = 0.72
+        arm.mesh = arm_mesh
+        arm.position = Vector3(side * 0.43, 1.05, 0.0)
+        arm.rotation.z = -side * 0.22
+        arm.material_override = skin
+        add_child(arm)
+
+        var glove := MeshInstance3D.new()
+        var glove_mesh := SphereMesh.new()
+        glove_mesh.radius = 0.16
+        glove_mesh.height = 0.30
+        glove.mesh = glove_mesh
+        glove.position = Vector3(side * 0.48, 0.68, -0.02)
+        glove.material_override = dark
+        add_child(glove)
+
+        var leg := MeshInstance3D.new()
+        var leg_mesh := CapsuleMesh.new()
+        leg_mesh.radius = 0.16
+        leg_mesh.height = 0.62
+        leg.mesh = leg_mesh
+        leg.position = Vector3(side * 0.19, 0.30, 0.0)
+        leg.material_override = dark
+        add_child(leg)
+
+        var boot := MeshInstance3D.new()
+        var boot_mesh := BoxMesh.new()
+        boot_mesh.size = Vector3(0.30, 0.18, 0.42)
+        boot.mesh = boot_mesh
+        boot.position = Vector3(side * 0.19, 0.10, -0.08)
+        boot.material_override = accent
+        add_child(boot)
+
+    # Cejas gruesas y una boca de gesto desafiante.
+    for side in [-1.0, 1.0]:
+        var brow := MeshInstance3D.new()
+        var brow_mesh := BoxMesh.new()
+        brow_mesh.size = Vector3(0.16, 0.045, 0.07)
+        brow.mesh = brow_mesh
+        brow.position = Vector3(side * 0.12, 1.91, -0.30)
+        brow.rotation.z = -side * 0.18
+        brow.material_override = dark
+        add_child(brow)
+
+    var mouth := MeshInstance3D.new()
+    var mouth_mesh := BoxMesh.new()
+    mouth_mesh.size = Vector3(0.16, 0.035, 0.045)
+    mouth.mesh = mouth_mesh
+    mouth.position = Vector3(0, 1.67, -0.315)
+    mouth.material_override = dark
+    add_child(mouth)
+
 func _physics_process(delta: float) -> void:
     attack_timer = maxf(0.0, attack_timer - delta)
     hit_flash = maxf(0.0, hit_flash - delta)
