@@ -36,12 +36,12 @@ func _build_body() -> void:
     add_child(collision)
     visual = Node3D.new()
     visual.position.y = 1.28
-    visual.scale = Vector3(0.84, 0.84, 0.84)
+    visual.scale = Vector3(0.70, 0.70, 0.70)
     add_child(visual)
     var torso := MeshInstance3D.new()
     var mesh := CapsuleMesh.new()
-    mesh.radius = 0.82
-    mesh.height = 2.6
+    mesh.radius = 0.68
+    mesh.height = 2.35
     torso.mesh = mesh
     body_material = StandardMaterial3D.new()
     body_material.albedo_color = Color(0.22, 0.10, 0.16)
@@ -51,26 +51,52 @@ func _build_body() -> void:
     visual.add_child(torso)
     var head := MeshInstance3D.new()
     var head_mesh := SphereMesh.new()
-    head_mesh.radius = 0.55
-    head_mesh.height = 1.1
+    head_mesh.radius = 0.44
+    head_mesh.height = 0.88
     head.mesh = head_mesh
-    head.position.y = 1.55
+    head.position.y = 1.48
     head.material_override = _mat(Color(0.88, 0.62, 0.48))
     visual.add_child(head)
     var tie := MeshInstance3D.new()
     var tie_mesh := BoxMesh.new()
-    tie_mesh.size = Vector3(0.22, 0.85, 0.12)
+    tie_mesh.size = Vector3(0.17, 0.66, 0.10)
     tie.mesh = tie_mesh
-    tie.position = Vector3(0, 0.55, -0.79)
+    tie.position = Vector3(0, 0.52, -0.65)
     tie.material_override = _mat(Color(0.95, 0.72, 0.08))
     visual.add_child(tie)
     var badge := MeshInstance3D.new()
     var badge_mesh := BoxMesh.new()
-    badge_mesh.size = Vector3(0.65, 0.38, 0.1)
+    badge_mesh.size = Vector3(0.52, 0.30, 0.09)
     badge.mesh = badge_mesh
-    badge.position = Vector3(0, 0.1, -0.82)
+    badge.position = Vector3(0, 0.10, -0.67)
     badge.material_override = _mat(Color(0.65, 0.08, 0.12))
     visual.add_child(badge)
+
+    # Rostro de jefe: cejas, ojos y boca para evitar una cabeza sin expresión.
+    for side in [-1.0, 1.0]:
+        var eye := MeshInstance3D.new()
+        var eye_mesh := SphereMesh.new()
+        eye_mesh.radius = 0.055
+        eye_mesh.height = 0.11
+        eye.mesh = eye_mesh
+        eye.position = Vector3(side * 0.16, 1.58, -0.405)
+        eye.material_override = _mat(Color(0.08, 0.06, 0.10))
+        visual.add_child(eye)
+        var brow := MeshInstance3D.new()
+        var brow_mesh := BoxMesh.new()
+        brow_mesh.size = Vector3(0.15, 0.045, 0.05)
+        brow.mesh = brow_mesh
+        brow.position = Vector3(side * 0.16, 1.68, -0.40)
+        brow.rotation.z = -side * 0.18
+        brow.material_override = _mat(Color(0.12, 0.07, 0.10))
+        visual.add_child(brow)
+    var mouth := MeshInstance3D.new()
+    var mouth_mesh := BoxMesh.new()
+    mouth_mesh.size = Vector3(0.16, 0.035, 0.04)
+    mouth.mesh = mouth_mesh
+    mouth.position = Vector3(0, 1.37, -0.425)
+    mouth.material_override = _mat(Color(0.16, 0.04, 0.08))
+    visual.add_child(mouth)
 
 func _mat(color: Color) -> StandardMaterial3D:
     var m := StandardMaterial3D.new()
