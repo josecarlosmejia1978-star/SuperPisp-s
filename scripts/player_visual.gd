@@ -175,21 +175,26 @@ func _build_character() -> void:
 func _make_wing(side: float, lower_color: Color, tip_color: Color, upper_color: Color) -> Node3D:
     var wing := Node3D.new()
     wing.name = "WingLeft" if side < 0 else "WingRight"
-    wing.position = Vector3(side * 0.38, 1.48, 0.20)
+    wing.position = Vector3(side * 0.42, 1.50, 0.24)
     add_child(wing)
 
-    # Cuatro lóbulos grandes, delgados y separados para una silueta real de mariposa.
-    var upper_inner := _sphere(wing, "UpperInner", Vector3(side * 0.38, 0.48, 0.0), Vector3(0.54, 0.78, 0.055), upper_color)
+    # Silueta oscura de borde: separa visualmente los cuatro lóbulos.
+    _sphere(wing, "UpperInnerEdge", Vector3(side * 0.40, 0.48, 0.015), Vector3(0.59, 0.82, 0.075), Color(0.12, 0.10, 0.25))
+    _sphere(wing, "UpperOuterEdge", Vector3(side * 1.02, 0.57, 0.015), Vector3(0.53, 0.70, 0.07), Color(0.12, 0.10, 0.25))
+    _sphere(wing, "LowerInnerEdge", Vector3(side * 0.40, -0.40, 0.02), Vector3(0.53, 0.66, 0.075), Color(0.12, 0.10, 0.25))
+    _sphere(wing, "LowerOuterEdge", Vector3(side * 0.96, -0.44, 0.02), Vector3(0.47, 0.59, 0.07), Color(0.12, 0.10, 0.25))
+
+    # Cuatro paneles de color, ligeramente separados para que se lea la forma de mariposa.
+    var upper_inner := _sphere(wing, "UpperInner", Vector3(side * 0.40, 0.48, 0.085), Vector3(0.53, 0.75, 0.055), upper_color)
     upper_inner.rotation.z = -side * 0.30
-    var upper_outer := _sphere(wing, "UpperOuter", Vector3(side * 0.92, 0.58, 0.005), Vector3(0.48, 0.66, 0.05), tip_color)
+    var upper_outer := _sphere(wing, "UpperOuter", Vector3(side * 1.02, 0.57, 0.085), Vector3(0.47, 0.63, 0.05), tip_color)
     upper_outer.rotation.z = -side * 0.52
-    var lower_inner := _sphere(wing, "LowerInner", Vector3(side * 0.38, -0.38, 0.01), Vector3(0.48, 0.62, 0.055), lower_color)
+    var lower_inner := _sphere(wing, "LowerInner", Vector3(side * 0.40, -0.40, 0.09), Vector3(0.47, 0.59, 0.055), lower_color)
     lower_inner.rotation.z = side * 0.28
-    var lower_outer := _sphere(wing, "LowerOuter", Vector3(side * 0.86, -0.42, 0.015), Vector3(0.42, 0.55, 0.05), upper_color)
+    var lower_outer := _sphere(wing, "LowerOuter", Vector3(side * 0.96, -0.44, 0.09), Vector3(0.41, 0.52, 0.05), upper_color)
     lower_outer.rotation.z = side * 0.48
 
-    # Ojos decorativos pequeños en la cara visible, sin varillas ni líneas flotantes.
-    _sphere(wing, "UpperEye", Vector3(side * 0.76, 0.62, -0.058), Vector3(0.14, 0.18, 0.018), Color(1.0, 0.91, 0.58))
-    _sphere(wing, "LowerEye", Vector3(side * 0.76, -0.43, -0.058), Vector3(0.12, 0.15, 0.018), Color(0.98, 0.88, 0.52))
+    # Ocelos dorados visibles desde la cámara trasera.
+    _sphere(wing, "UpperEye", Vector3(side * 0.78, 0.60, 0.15), Vector3(0.13, 0.17, 0.025), Color(1.0, 0.91, 0.58))
+    _sphere(wing, "LowerEye", Vector3(side * 0.78, -0.43, 0.15), Vector3(0.11, 0.14, 0.025), Color(0.98, 0.88, 0.52))
     return wing
-
