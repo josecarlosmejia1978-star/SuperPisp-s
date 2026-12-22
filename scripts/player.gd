@@ -99,6 +99,7 @@ func use_power(power_name: String, cost: float, radius: float, damage: float) ->
         return
     energy -= cost
     attack_cooldown = 0.55
+    _spawn_power_effect(power_name, radius)
     var hit_count := 0
     for enemy in get_tree().get_nodes_in_group("enemies"):
         if enemy is Node3D and global_position.distance_to(enemy.global_position) <= radius:
@@ -110,6 +111,54 @@ func use_power(power_name: String, cost: float, radius: float, damage: float) ->
     if hit_count == 0:
         quip = "¡Qué silencio! ¿Se fueron todos o se escondieron?"
     power_activated.emit(power_name, quip)
+
+func _spawn_power_effect(power_name: String, radius: float) -> void:
+    var effect := Node3D.new()
+    effect.name = "PowerEffect_" + power_name.replace(" ", "_")
+    get_tree().current_scene.add_child(effect)
+    effect.global_position = global_position + Vector3(0, 1.0, 0)
+
+    var tint := Color(0.65, 0.95, 0.42)
+    if power_name == "Manos que cortan":
+        tint = Color(0.25, 0.85, 1.0)
+    elif power_name == "Cola que desmaya":
+        tint = Color(1.0, 0.72, 0.18)
+
+    var material := StandardMaterial3D.new()
+    material.albedo_color = Color(tint.r, tint.g, tint.b, 0.82)
+    material.emission_enabled = true
+    material.emission = tint
+    material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+    material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+
+    var ring_node := MeshInstance3D.new()
+    var ring := TorusMesh.new()
+    ring.inner_radius = 0.72
+    ring.outer_radius = 0.82
+    ring_node.mesh = ring
+    ring_node.material_override = material
+    ring_node.rotation.x = PI * 0.5
+    ring_node.scale = Vector3.ONE * 0.25
+    effect.add_child(ring_node)
+
+    if power_name == "Manos que cortan":
+        ring_node.rotation.z = -0.55
+    elif power_name == "Pispós":
+        var spark := MeshInstance3D.new()
+        var spark_mesh := SphereMesh.new()
+        spark_mesh.radius = 0.22
+        spark_mesh.height = 0.44
+        spark.mesh = spark_mesh
+        spark.material_override = material
+        spark.position = Vector3(0, 0.45, -0.55)
+        effect.add_child(spark)
+
+    var tween := create_tween()
+    tween.set_parallel(true)
+    tween.tween_property(ring_node, "scale", Vector3.ONE * clampf(radius * 0.42, 1.2, 2.4), 0.38).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+    tween.tween_property(ring_node, "rotation:y", TAU, 0.38)
+    tween.tween_property(material, "albedo_color:a", 0.0, 0.38)
+    tween.chain().tween_callback(effect.queue_free)
 
 func receive_damage(amount: float) -> void:
     health = maxf(0.0, health - amount)
