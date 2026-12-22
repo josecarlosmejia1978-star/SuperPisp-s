@@ -13,14 +13,14 @@ func _process(delta: float) -> void:
     var flying := Input.is_action_pressed("fly")
     wing_phase += delta * (11.5 if flying else 1.8)
     var flap := sin(wing_phase)
-    var flap_amount := 0.78 if flying else 0.07
+    var flap_amount := 0.38 if flying else 0.035
     if is_instance_valid(wing_left):
         # El giro sobre Y simula el batido; el balanceo Z mantiene las alas abiertas.
         wing_left.rotation.y = lerpf(wing_left.rotation.y, flap * flap_amount, minf(1.0, delta * 13.0))
-        wing_left.rotation.z = lerpf(wing_left.rotation.z, 0.48 + flap * (0.10 if flying else 0.025), minf(1.0, delta * 9.0))
+        wing_left.rotation.z = lerpf(wing_left.rotation.z, 0.28 + flap * (0.06 if flying else 0.015), minf(1.0, delta * 9.0))
     if is_instance_valid(wing_right):
         wing_right.rotation.y = lerpf(wing_right.rotation.y, -flap * flap_amount, minf(1.0, delta * 13.0))
-        wing_right.rotation.z = lerpf(wing_right.rotation.z, -0.48 - flap * (0.10 if flying else 0.025), minf(1.0, delta * 9.0))
+        wing_right.rotation.z = lerpf(wing_right.rotation.z, -0.28 - flap * (0.06 if flying else 0.015), minf(1.0, delta * 9.0))
     if is_instance_valid(tail):
         tail.rotation.x = lerpf(tail.rotation.x, sin(wing_phase * 0.65) * (0.20 if flying else 0.06), minf(1.0, delta * 5.0))
         tail.rotation.z = lerpf(tail.rotation.z, sin(wing_phase * 0.42) * 0.08, minf(1.0, delta * 4.0))
@@ -163,15 +163,10 @@ func _make_wing(side: float, lower_color: Color, tip_color: Color, upper_color: 
     _sphere(wing, "WingEyeSpot", Vector3(side * 0.73, 0.55, -0.075), Vector3(0.16, 0.20, 0.035), Color(1.0, 0.91, 0.58))
     _sphere(wing, "WingLowerSpot", Vector3(side * 0.72, -0.48, -0.072), Vector3(0.14, 0.18, 0.035), Color(0.98, 0.88, 0.52))
 
-    # Nervaduras oscuras sobre ambas alas. Son geometría fina y liviana.
-    var vein_color := Color(0.16, 0.12, 0.30)
-    _wing_vein(wing, Vector3(side * 0.20, 0.02, -0.105), Vector3(side * 0.98, 1.02, -0.105), vein_color, 0.035)
-    _wing_vein(wing, Vector3(side * 0.20, 0.02, -0.108), Vector3(side * 1.12, 0.48, -0.108), vein_color, 0.032)
-    _wing_vein(wing, Vector3(side * 0.20, 0.02, -0.11), Vector3(side * 1.00, -0.18, -0.11), vein_color, 0.032)
-    _wing_vein(wing, Vector3(side * 0.20, 0.02, -0.11), Vector3(side * 0.82, -0.88, -0.11), vein_color, 0.030)
+    # Manchas interiores de alto contraste: detalles planos y sin varillas flotantes.
+    _sphere(wing, "WingInnerAccent", Vector3(side * 0.48, 0.05, -0.082), Vector3(0.11, 0.32, 0.025), Color(0.20, 0.13, 0.38))
+    _sphere(wing, "WingLowerAccent", Vector3(side * 0.48, -0.55, -0.082), Vector3(0.09, 0.20, 0.025), Color(0.20, 0.13, 0.38))
 
-    # Borde exterior fino para separar visualmente la silueta del fondo.
-    _wing_vein(wing, Vector3(side * 0.42, 0.96, -0.09), Vector3(side * 1.25, 0.52, -0.09), Color(0.10, 0.08, 0.22), 0.045)
     return wing
 
 func _wing_vein(parent: Node3D, from: Vector3, to: Vector3, tint: Color, thickness: float) -> void:
